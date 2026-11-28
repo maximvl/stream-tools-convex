@@ -23,6 +23,11 @@
 
   const changelog: ChangelogEntry[] = [
     {
+      version: '1.45',
+      date: '2026-11-29',
+      changes: ['В лото добавлена тема «Телетекст»'],
+    },
+    {
       version: '1.44',
       date: '2026-11-28',
       changes: [

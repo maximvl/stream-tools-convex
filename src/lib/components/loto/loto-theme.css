@@ -317,6 +317,58 @@
   border-radius: 3px;
 }
 
+/* ---------- teletext ---------- */
+
+[data-loto-theme='teletext'] .loto-panel,
+[data-loto-theme='teletext'] .loto-dialog {
+  border-radius: 0;
+  border-width: 2px;
+  border-color: #3d3d3d;
+  box-shadow: none;
+}
+
+[data-loto-theme='teletext'] .loto-scoreboard {
+  border: 2px solid #ffd400;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-loto-theme='teletext'] .loto-ticket {
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-loto-theme='teletext'] .loto-winner-card {
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: 0 0 0 4px var(--loto-winner-ring);
+}
+
+[data-loto-theme='teletext'] .loto-action,
+[data-loto-theme='teletext'] .loto-start,
+[data-loto-theme='teletext'] .loto-roll,
+[data-loto-theme='teletext'] .loto-info,
+[data-loto-theme='teletext'] .loto-time-plus,
+[data-loto-theme='teletext'] .loto-time-half {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-loto-theme='teletext'] .loto-theme-switch {
+  border-radius: 0;
+}
+
+[data-loto-theme='teletext'] .loto-player-name {
+  color: #000000 !important;
+  background: rgb(0 0 0 / 10%) !important;
+}
+
+[data-loto-theme='teletext'] .loto-winner-name {
+  color: var(--loto-winner-fg) !important;
+  background: transparent !important;
+}
+
 /* Paper tickets need ink names: platform colors are tuned for dark cards. */
 [data-loto-theme='broadcast'] .loto-player-name {
   color: #17140f !important;
