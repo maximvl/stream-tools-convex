@@ -3,6 +3,102 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Agent handoff rules (11-28)
+
+**Ruling / intent:** user asked to create an agent markdown with handoff
+rules similar to the neighbouring Aukus project. Placed in the main checkout
+only, next to the existing `HANDOFF.md`.
+
+**Changes:** `AGENTS.md` at the repo root — project layout, verification
+commands (including the manual Convex typecheck and schema-push choreography),
+environment notes, and the same read/write HANDOFF.md rules Aukus uses:
+read first, one new top section per finished task, exact
+Ruling/Changes/Consequences/Verification structure, `Pending` inside the
+section, never delete old sections, verify listed commands are real.
+
+**Consequences:** future sessions in the main checkout will read
+`AGENTS.md` → `HANDOFF.md` before exploring code and must log their work
+there. Secondary worktrees do not get the file until it is merged.
+
+**Verification:** Prettier check clean. No code/build impact.
+
+**Pending:** commit `AGENTS.md`. Existing secondary worktrees (`fixes`,
+`auc-integration`) will not have it until they merge/rebase onto main.
+
+## Loto "Новая игра": instant local reset (11-28)
+
+> Worktree `maximvl/fixes`, branch `maximvl/fixes`, based on `d9086de`; not
+> merged into `main` and not part of the ownership work below.
+
+**Ruling / intent:** "Новая игра" must always respond to the click. Prod
+reports showed the button could look dead: the entire reset was gated on the
+Convex `createLotoGame` round-trip, clicks were dropped while `ensuringGame`
+was true (initial attach, auto-rotation, or the sequential
+`flushLocalProgress`), and failures were only logged. After a successful
+create, the blocking "Загрузка игры…" gate could hold the page until the 10s
+sync watchdog fired.
+
+**Decisions:**
+
+- Manual presses reset the board locally first, then attach a backend game in
+  the background. A manual press is a clean slate: pre-existing local
+  tickets/draws are dropped; tickets collected during the create gap are
+  persisted into the new game afterwards.
+- A `createGeneration` token supersedes older creates: a slow `ensureGame`
+  or auto-rotation that resolves after a manual press does not publish its
+  game id. It may leave an orphan `loto_games` row (never shown to the page).
+- Manual presses no longer wait on or return early from `ensuringGame`.
+- `createLotoGame` is wrapped in an 8s timeout
+  (`LOTO_CREATE_GAME_TIMEOUT_MS`). On timeout/error the page stays in local
+  mode and shows a dismissible error banner. Both "Новая игра" buttons show
+  `Создаём игру…` and disable while the create is pending.
+- Page-created games skip the blocking sync gate: they are known to start
+  empty, so `publishGame` marks both subscriptions loaded. Restored games
+  keep the 10s watchdog.
+- Auto-rotation keeps create-before-reset and `preservePending`, so a failed
+  rotation leaves the current board untouched. It also uses the timeout and
+  generation guard.
+
+**Changes:**
+
+- `src/routes/loto/+page.svelte` — `startNewGame` (instant reset + background
+  attach), `rotateToNewGame` (auto path), `publishGame`, `resetLocalRound`,
+  `withTimeout`, `trackGameCreate`; generation token; `newGamePending` /
+  `newGameError` state and banner; both new-game buttons wired to
+  `startNewGame` with busy/disabled state.
+- `src/lib/constants.ts` — `LOTO_CREATE_GAME_TIMEOUT_MS = 8 * 1000`.
+- `docs/flows.md` — updated the new-game flow description.
+- `src/lib/components/changelog/ChangelogDialog.svelte` — 1.43 entry; also
+  wrapped the pre-existing long 1.42 line, so this file now passes Prettier.
+
+**Consequences:**
+
+- The board clears immediately even if Convex is slow or unreachable. A
+  failed create leaves a playable local round with a visible error instead of
+  a dead button.
+- Fresh games no longer show the loader; if their subscriptions stall, the
+  board simply stays local (no blocking state).
+- `newGamePending` blocks `ensureGame` and auto-rotation while a manual attach
+  is in flight; double clicks are ignored.
+- Orphan `loto_games` rows are possible when a create is superseded or times
+  out but later completes. They are never published and fit the existing
+  keep-games-forever model.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings.
+- `pnpm build` → passes (static adapter writes `build/`).
+- Prettier clean on all touched files.
+- No live backend/two-tab runtime test; the repo still has no automated tests.
+
+**Pending:**
+
+- Commit/merge `maximvl/fixes` (4 uncommitted files at time of writing:
+  `docs/flows.md`, `src/lib/components/changelog/ChangelogDialog.svelte`,
+  `src/lib/constants.ts`, `src/routes/loto/+page.svelte`).
+- Deploy the frontend. No backend/schema change in this fix.
+- Consider an automated test for the click path once a harness exists.
+
 ## Loto ownership boundary + live ticket reconciliation (11-28)
 
 **Ruling / intent:** close the Loto parts of the frontend/backend audit
