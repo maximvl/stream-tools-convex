@@ -12,7 +12,7 @@ import {
 const STORAGE_KEY = 'convex-app:loto-theme'
 
 // The pre-rename id is still in some users' localStorage.
-const LEGACY_THEME_IDS: Record<string, string> = { classic: 'neon' }
+const LEGACY_THEME_IDS: Record<string, string> = { classic: 'neon', teletext: 'arcade' }
 
 function normalizeThemeId(id: string | null | undefined): string {
   if (id && LOTO_THEMES.some((theme) => theme.id === id)) return id
