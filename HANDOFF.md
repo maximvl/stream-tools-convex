@@ -3,6 +3,41 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto «Телетекст» theme (11-29)
+
+> Applied on `main` in `341c7b6`; not pushed/deployed yet.
+
+**Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
+of another one». Delivered a third theme that is deliberately unlike both
+existing ones.
+
+**Changes:**
+
+- `themes.ts` — `teletext` theme: black CRT/teletext screen, `Handjet`
+  pixel display font + `IBM Plex Mono` body, saturated teletext palette
+  (yellow/cyan/green/red/magenta/blue), bright tickets with black text,
+  square logo badge showing page `100`, faint emoji pattern behind a 78%
+  black overlay. Google Fonts URL loads only while active.
+- `loto-theme.css` — teletext-only structure: square corners, 2px panel
+  borders, yellow scoreboard frame, no shadows, black ticket borders,
+  ink player names on bright tickets, block-style buttons.
+- `ChangelogDialog.svelte` — 1.45 (2026-11-29): «В лото добавлена тема
+  «Телетекст»».
+
+**Consequences:** the switcher lists three themes automatically; default
+stays «Неон». «Телетекст» intentionally has a darker background than
+«Прямой эфир» (CRT screen), but the emoji collage is still faintly visible.
+No game logic changed.
+
+**Verification:**
+
+- Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
+  (three tickets, balls, winner card) in teletext; preview route deleted.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** user review of the direction; push/deploy on request.
+
 ## Merge chat connections + confirmation into one dialog (11-29)
 
 **Ruling / intent:** user asked to «in frontend merge chat connections and
