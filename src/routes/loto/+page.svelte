@@ -41,6 +41,7 @@
   import {
     BackgroundImages,
     FINISHED_GAME_ROTATE_AFTER_MS,
+    LOTO_CREATE_GAME_TIMEOUT_MS,
     LOTO_GAME_STALE_AFTER_MS,
   } from '$lib/constants'
 
@@ -165,9 +166,44 @@
     max_number: lotoConfig.value.max_number,
   })
 
-  // In-flight guard: without it, rapid connection flaps before the first
-  // create resolves would mint duplicate games.
+  // In-flight guard for background game creation (initial attach and
+  // auto-rotation). Manual "new game" presses deliberately do NOT wait on it:
+  // they reset the board locally first and supersede any older create via
+  // createGeneration, so a slow create can never swallow the click.
   let ensuringGame = false
+  let ensuringGamePromise: Promise<void> | null = null
+
+  // Bumped on every new-game request (manual or automatic). A create that
+  // resolves after a newer request must not publish its game id, otherwise
+  // the board would jump back to the older game.
+  let createGeneration = 0
+
+  // Manual press feedback: a busy label plus a visible error instead of a
+  // click that silently does nothing when the backend call fails.
+  let newGamePending = $state(false)
+  let newGameError = $state<string | null>(null)
+  let newGameErrorTimer: ReturnType<typeof setTimeout> | null = null
+
+  function showNewGameError(message: string) {
+    newGameError = message
+    if (newGameErrorTimer) clearTimeout(newGameErrorTimer)
+    newGameErrorTimer = setTimeout(() => {
+      newGameErrorTimer = null
+      newGameError = null
+    }, 8000)
+  }
+
+  function clearNewGameError() {
+    if (newGameErrorTimer) clearTimeout(newGameErrorTimer)
+    newGameErrorTimer = null
+    newGameError = null
+  }
+
+  $effect(() => {
+    return () => {
+      if (newGameErrorTimer) clearTimeout(newGameErrorTimer)
+    }
+  })
 
   // One rotation attempt per game id: a failed create must not retry-loop.
   let rotationAttemptedFor: string | null = null
@@ -176,6 +212,37 @@
   // every auth flicker (setChannels is idempotent, this just saves noise).
   // Null means "not synced yet", which matters for a legitimate empty list.
   let lastSyncedChannels: string | null = null
+
+  function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)
+      promise.then(
+        (value) => {
+          clearTimeout(timer)
+          resolve(value)
+        },
+        (error) => {
+          clearTimeout(timer)
+          reject(error)
+        },
+      )
+    })
+  }
+
+  function trackGameCreate(work: () => Promise<void>): Promise<void> {
+    ensuringGame = true
+    const promise = Promise.resolve()
+      .then(work)
+      .catch((e) => {
+        console.error(e)
+      })
+      .finally(() => {
+        ensuringGame = false
+        if (ensuringGamePromise === promise) ensuringGamePromise = null
+      })
+    ensuringGamePromise = promise
+    return promise
+  }
 
   // Pushes locally-collected progress (pure frontend mode) into a freshly
   // created backend game when auth arrives mid-game. Draws go sequentially
@@ -210,10 +277,32 @@
     )
   }
 
-  async function ensureGame() {
-    if (!sessionId) return
-    if (ensuringGame) return
+  // Publish a freshly created game. Skip the blocking "Загрузка игры…" gate:
+  // a page-created game is known to start empty (no draws), so the reset
+  // board can stay interactive while the subscriptions converge behind it.
+  function publishGame(gameId: string, channels: string[]) {
+    gameIdStore.value = gameId
+    lotoStore.setGameId(gameId)
+    lastSyncedChannels = channels.join(',')
+    lotoStore.markTicketsLoaded()
+    lotoStore.markGameLoaded()
+  }
 
+  // Instant reset for a manual press: detach the current game FIRST so its
+  // still-mounted live query cannot echo old draws/tickets over the fresh
+  // board, then clear the local round state.
+  function resetLocalRound() {
+    gameIdStore.value = null
+    lotoStore.setGameId(null)
+    lotoStore.newGame()
+    lastSyncedChannels = null
+    rotationAttemptedFor = null
+  }
+
+  async function ensureGame(): Promise<void> {
+    if (!sessionId) return
+    if (newGamePending) return
+    if (ensuringGamePromise) return ensuringGamePromise
     if (lotoStore.gameId) {
       // A backend game can exist with zero channels (idle). Channel changes
       // are allowed regardless of ownership; the server authorizes the game
@@ -233,27 +322,26 @@
     // one of the connected channels. Otherwise Loto stays frontend-only.
     if (!backendEnabled) return
 
-    ensuringGame = true
-    try {
-      // Re-check: a concurrent path may have set the game while awaiting.
-      if (!lotoStore.gameId) {
-        // Snapshot local progress first: attaching a backend game must not
-        // drop tickets/draws collected while running purely in frontend.
-        const hadLocalProgress =
-          lotoStore.remoteTickets.length > 0 || lotoStore.drawnNumbers.length > 0
-        const res = await createLotoGame(convex, [...gameChannels])
-        if (hadLocalProgress) {
-          await flushLocalProgress(res.game_id)
-        }
-        gameIdStore.value = res.game_id as string
-        lotoStore.setGameId(res.game_id as string)
-        lastSyncedChannels = gameChannels.join(',')
+    const generation = createGeneration
+    const channels = [...gameChannels]
+    return trackGameCreate(async () => {
+      // Re-check: a manual press may have started while this was queued.
+      if (lotoStore.gameId || newGamePending) return
+      // Snapshot local progress first: attaching a backend game must not
+      // drop tickets/draws collected while running purely in frontend.
+      const hadLocalProgress =
+        lotoStore.remoteTickets.length > 0 || lotoStore.drawnNumbers.length > 0
+      const res = await withTimeout(createLotoGame(convex, channels), LOTO_CREATE_GAME_TIMEOUT_MS)
+      // A manual press (or another rotation) superseded this create: its row
+      // is an orphan, but publishing it would flash the older game back.
+      if (generation !== createGeneration || newGamePending) return
+      if (hadLocalProgress) {
+        await flushLocalProgress(res.game_id)
+        if (generation !== createGeneration || newGamePending) return
       }
-    } catch (e) {
-      console.error(e)
-    } finally {
-      ensuringGame = false
-    }
+      if (lotoStore.gameId) return
+      publishGame(res.game_id as string, channels)
+    })
   }
 
   $effect(() => {
@@ -289,7 +377,7 @@
   // matches either, so a fresh game's own first payload can't trigger a
   // spurious rotation. Missing channels never block it: the new game starts
   // channel-less and ensureGame syncs channels in when they connect.
-  // Reuses newBackendGame for the reset + LocalStore write.
+  // Reuses rotateToNewGame for the reset + LocalStore write.
   $effect(() => {
     if (gameChannels.length === 0) return
     if (!lotoStore.gameLoaded || !lotoStore.ticketsLoaded) return
@@ -306,10 +394,10 @@
     // A concurrent ensureGame create will either mint a fresh game (mooting
     // this) or settle without changes — either way retry on the next change,
     // so don't consume the single attempt here.
-    if (ensuringGame) return
+    if (ensuringGame || newGamePending) return
     rotationAttemptedFor = gameId
     untrack(() => {
-      void newBackendGame({ preservePending: true })
+      void rotateToNewGame({ preservePending: true })
     })
   })
 
@@ -336,7 +424,7 @@
     if (!lotoStore.gameLoaded || !backendEnabled) return
     const gameId = lotoStore.gameId
     if (!gameId || rotationAttemptedFor === gameId) return
-    if (ensuringGame) return
+    if (ensuringGame || newGamePending) return
     const finishedAt = lotoStore.gameFinishedAt
     const finishedLongAgo =
       (finishedAt !== null && Date.now() - finishedAt > FINISHED_GAME_ROTATE_AFTER_MS) ||
@@ -344,7 +432,7 @@
     if (!finishedLongAgo) return
     rotationAttemptedFor = gameId
     untrack(() => {
-      void newBackendGame({ preservePending: true })
+      void rotateToNewGame({ preservePending: true })
     })
   })
 
@@ -362,7 +450,7 @@
     // idle. Keep it until a channel is added again.
     if (sessionId && gameChannels.length === 0) return
     if (backendEnabled) return
-    if (ensuringGame) return
+    if (ensuringGame || newGamePending) return
     const gameId = lotoStore.gameId
     if (!gameId || rotationAttemptedFor === gameId) return
     if (lotoStore.pendingTicketDrafts().length > 0) return
@@ -385,52 +473,83 @@
     })
   })
 
-  // Pure frontend reset when no authed session: drops any restored backend
-  // binding and clears local round state (always works, no backend records
-  // involved). Dropping the binding matters: otherwise the still-mounted
-  // game subscription would echo the old backend draws back over the fresh
-  // board on its next refire (e.g. a channel sync once auth arrives). When
-  // auth does arrive, ensureGame mints a fresh game and flushes the local
-  // progress into it. With an authed session mints a fresh backend game.
+  // Auto-rotation for a dead restored game: create the replacement first, so
+  // a failed create keeps the current board untouched. Manual presses use
+  // startNewGame below instead, which resets immediately.
   //
-  // Auto-rotations pass preservePending: registrations collected while
-  // offline (optimistic tickets never confirmed by the backend) are flushed
-  // into the fresh game instead of being wiped by the local reset. Draws
-  // are intentionally not carried over — a rotated game starts fresh rolls.
-  // A manual "new game" press means a clean slate, so it drops everything.
-  async function newBackendGame(opts?: { preservePending?: boolean }) {
-    if (ensuringGame) return
+  // preservePending keeps registrations collected while offline (optimistic
+  // tickets never confirmed by the backend) by flushing them into the fresh
+  // game. Draws are intentionally not carried over — a rotated game starts
+  // fresh rolls.
+  async function rotateToNewGame(opts?: { preservePending?: boolean }) {
+    if (ensuringGame || newGamePending) return
+    const generation = ++createGeneration
+    const channels = [...gameChannels]
+    await trackGameCreate(async () => {
+      try {
+        const res = await withTimeout(createLotoGame(convex, channels), LOTO_CREATE_GAME_TIMEOUT_MS)
+        if (generation !== createGeneration || newGamePending) return
+        if (opts?.preservePending) {
+          // Unowned-source tickets stay local-only; only owned channels can
+          // be persisted into the fresh backend game.
+          const drafts = lotoStore
+            .pendingTicketDrafts()
+            .filter((d) => isChannelOwned(d.source_server, d.source_channel))
+          await Promise.allSettled(drafts.map((d) => addLotoTicket(convex, res.game_id, d)))
+          if (generation !== createGeneration || newGamePending) return
+        }
+        publishGame(res.game_id as string, channels)
+        lotoStore.newGame()
+      } catch (e) {
+        console.error(e)
+        // A failed create must not consume the single rotation attempt:
+        // publish never happened (binding unchanged), so re-arm and let the
+        // next reactive change retry instead of sticking on a dead game.
+        rotationAttemptedFor = null
+      }
+    })
+  }
+
+  // Manual "Новая игра": reset the board synchronously, then attach a fresh
+  // backend game in the background. The press must always do something, even
+  // when the backend is slow, reconnecting or unreachable. A manual press is
+  // a clean slate, so locally collected tickets/draws are dropped — only
+  // tickets registered *while the create is in flight* are persisted.
+  async function startNewGame() {
+    if (newGamePending) return
+    // A backend game with no channels is intentionally idle. Wait for a
+    // channel to return instead of dropping the binding/resetting locally.
+    if (sessionId && lotoStore.gameId && gameChannels.length === 0) return
+    const generation = ++createGeneration
+    newGamePending = true
+    clearNewGameError()
+    const channels = [...gameChannels]
+    resetLocalRound()
     if (!backendEnabled) {
-      // A backend game with no channels is intentionally idle. Wait for a
-      // channel to return instead of dropping the binding/resetting locally.
-      if (sessionId && lotoStore.gameId && gameChannels.length === 0) return
-      gameIdStore.value = null
-      lotoStore.setGameId(null)
-      lotoStore.newGame()
-      lastSyncedChannels = null
+      newGamePending = false
       return
     }
-    ensuringGame = true
     try {
-      const res = await createLotoGame(convex, [...gameChannels])
-      if (opts?.preservePending) {
-        const drafts = lotoStore
-          .pendingTicketDrafts()
-          .filter((d) => isChannelOwned(d.source_server, d.source_channel))
-        await Promise.allSettled(drafts.map((d) => addLotoTicket(convex, res.game_id, d)))
+      const res = await withTimeout(createLotoGame(convex, channels), LOTO_CREATE_GAME_TIMEOUT_MS)
+      if (generation !== createGeneration) return
+      // Tickets collected while the create was in flight had no backend game
+      // attached yet (ticketSaver no-ops without a gameId). Persist only the
+      // tickets whose source channel this session owns — unowned channels
+      // stay local-only, same as during normal play.
+      const drafts = lotoStore
+        .pendingTicketDrafts()
+        .filter((d) => isChannelOwned(d.source_server, d.source_channel))
+      publishGame(res.game_id as string, channels)
+      if (drafts.length > 0) {
+        void Promise.allSettled(drafts.map((d) => addLotoTicket(convex, res.game_id, d)))
       }
-      gameIdStore.value = res.game_id as string
-      lotoStore.setGameId(res.game_id as string)
-      lotoStore.newGame()
-      lastSyncedChannels = gameChannels.join(',')
     } catch (e) {
       console.error(e)
-      // A failed create must not consume the single rotation attempt:
-      // publish never happened (binding unchanged), so re-arm and let the
-      // next reactive change retry instead of sticking on a dead game.
-      rotationAttemptedFor = null
+      if (generation === createGeneration) {
+        showNewGameError('Не удалось создать игру на сервере — играем локально')
+      }
     } finally {
-      ensuringGame = false
+      newGamePending = false
     }
   }
 
@@ -622,6 +741,20 @@
         Нет связи с сервером — игра в локальном режиме, история не сохраняется
       </div>
     {/if}
+    {#if newGameError}
+      <div
+        class="mx-auto mb-4 flex items-center gap-3 rounded-xl border border-red-500/60 bg-red-950/60 px-4 py-2 text-sm text-red-200"
+      >
+        <span>{newGameError}</span>
+        <button
+          class="ml-auto font-black opacity-70 hover:opacity-100"
+          onclick={clearNewGameError}
+          aria-label="Закрыть"
+        >
+          ×
+        </button>
+      </div>
+    {/if}
     <div class="fixed top-6 left-6 z-10 flex flex-col gap-4">
       <ConnectionDialog />
       <AuthDialog {authStore} />
@@ -630,10 +763,11 @@
           <LotoSettingsDialog />
         </div>
         <Button
-          class="flex-1 rounded-lg bg-amber-600 px-4 py-2 text-sm font-black tracking-tighter uppercase shadow-lg transition-all hover:scale-105 hover:bg-amber-500 active:scale-95"
-          onclick={() => newBackendGame()}
+          class="flex-1 rounded-lg bg-amber-600 px-4 py-2 text-sm font-black tracking-tighter uppercase shadow-lg transition-all hover:scale-105 hover:bg-amber-500 active:scale-95 disabled:opacity-50"
+          onclick={startNewGame}
+          disabled={newGamePending}
         >
-          Новая игра
+          {newGamePending ? 'Создаём игру…' : 'Новая игра'}
         </Button>
       </div>
       {#if lotoStore.gameState === 'registration'}
@@ -742,10 +876,11 @@
           <div class="flex flex-col items-center gap-4">
             <LotoWinnerBanner user={winnerUser} name={lotoStore.winner.owner_name} />
             <Button
-              class="h-auto rounded-xl bg-amber-600 px-6 py-4 text-xl font-black tracking-tighter uppercase shadow-xl transition-all hover:scale-105 hover:bg-amber-500 active:scale-95"
-              onclick={() => newBackendGame()}
+              class="h-auto rounded-xl bg-amber-600 px-6 py-4 text-xl font-black tracking-tighter uppercase shadow-xl transition-all hover:scale-105 hover:bg-amber-500 active:scale-95 disabled:opacity-50"
+              onclick={startNewGame}
+              disabled={newGamePending}
             >
-              Новая игра
+              {newGamePending ? 'Создаём игру…' : 'Новая игра'}
             </Button>
           </div>
         {:else}

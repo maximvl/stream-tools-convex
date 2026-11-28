@@ -113,3 +113,8 @@ export const FINISHED_GAME_ROTATE_AFTER_MS = 10 * 60 * 1000
 // page stops showing the blocking "game loading" state and continues in
 // local mode (subscriptions keep running and converge if they arrive late).
 export const LOTO_SYNC_TIMEOUT_MS = 10 * 1000
+
+// A "new game" press must never hang forever on a stalled Convex mutation
+// (e.g. a reconnecting websocket). The board is reset locally first, so after
+// this timeout the page simply stays in local mode and the user can retry.
+export const LOTO_CREATE_GAME_TIMEOUT_MS = 8 * 1000
