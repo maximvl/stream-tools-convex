@@ -90,4 +90,4 @@ The page is skinnable at runtime without touching component markup:
 
 To add a theme, append an entry to `LOTO_THEMES` and fill every token plus
 ticket palettes; the switcher and persistence pick it up automatically.
-`classic` reproduces the pre-theme look and is the default.
+`neon` reproduces the pre-theme dark/neon look and is the default.

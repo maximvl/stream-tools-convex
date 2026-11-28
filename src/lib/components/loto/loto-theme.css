@@ -189,10 +189,11 @@
 /* ---------- theme switcher ---------- */
 
 .loto-theme-switch {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.55rem;
+  padding: 0.45rem 0.55rem;
   border: 1px solid var(--loto-panel-border);
   border-radius: 0.5rem;
   background: var(--loto-panel-bg);
@@ -201,32 +202,58 @@
   font-size: 0.65rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
-.loto-theme-switch > span {
+.loto-theme-switch:hover {
+  border-color: var(--loto-accent-soft);
+  background: color-mix(in srgb, var(--loto-panel-bg) 92%, var(--loto-text));
+}
+
+.loto-theme-switch:focus-within {
+  outline: 2px solid var(--loto-accent);
+  outline-offset: 2px;
+}
+
+.loto-theme-switch-label {
   flex: none;
 }
 
-.loto-theme-switch select {
+.loto-theme-switch-value {
   flex: 1;
-  width: 100%;
   min-width: 0;
-  max-width: none;
-  border: 0;
-  padding: 0.1rem 0;
-  background: transparent;
+  overflow: hidden;
   color: var(--loto-text);
-  font: inherit;
-  line-height: 1.4;
   letter-spacing: 0.06em;
   text-overflow: ellipsis;
   text-transform: none;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
-.loto-theme-switch select:focus-visible {
-  outline: 2px solid var(--loto-accent);
-  outline-offset: 2px;
+.loto-theme-switch-chevron {
+  flex: none;
+  color: var(--loto-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+/* Transparent native select stretched over the whole row: one big target,
+   while the OS still renders the theme list/keyboard handling. */
+.loto-theme-switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
 }
 
 /* ---------- connection trigger ---------- */

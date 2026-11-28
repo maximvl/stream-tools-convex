@@ -36,10 +36,10 @@ export type LotoTheme = {
   background?: LotoThemeBackground
 }
 
-const classic: LotoTheme = {
-  id: 'classic',
-  name: 'Классика',
-  description: 'Текущее оформление: тёмный зал, цветные карточки билетов.',
+const neon: LotoTheme = {
+  id: 'neon',
+  name: 'Неон',
+  description: 'Тёмный зал и неоновые акценты: цветные билеты, градиентный логотип.',
   vars: {
     '--loto-font-body': 'ui-sans-serif, system-ui, sans-serif',
     '--loto-font-display': 'inherit',
@@ -280,10 +280,10 @@ const broadcast: LotoTheme = {
   },
 }
 
-export const LOTO_THEMES: LotoTheme[] = [classic, broadcast]
+export const LOTO_THEMES: LotoTheme[] = [neon, broadcast]
 
-export const DEFAULT_LOTO_THEME_ID = classic.id
+export const DEFAULT_LOTO_THEME_ID = neon.id
 
 export function getLotoTheme(id: string | null | undefined): LotoTheme {
-  return LOTO_THEMES.find((theme) => theme.id === id) ?? classic
+  return LOTO_THEMES.find((theme) => theme.id === id) ?? neon
 }

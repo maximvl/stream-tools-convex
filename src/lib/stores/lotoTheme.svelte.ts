@@ -11,11 +11,21 @@ import {
 
 const STORAGE_KEY = 'convex-app:loto-theme'
 
+// The pre-rename id is still in some users' localStorage.
+const LEGACY_THEME_IDS: Record<string, string> = { classic: 'neon' }
+
+function normalizeThemeId(id: string | null | undefined): string {
+  if (id && LOTO_THEMES.some((theme) => theme.id === id)) return id
+  return (id && LEGACY_THEME_IDS[id]) || DEFAULT_LOTO_THEME_ID
+}
+
 function readStoredThemeId(): string {
   if (typeof localStorage === 'undefined') return DEFAULT_LOTO_THEME_ID
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return LOTO_THEMES.some((theme) => theme.id === stored) ? stored! : DEFAULT_LOTO_THEME_ID
+    const normalized = normalizeThemeId(stored)
+    if (stored !== null && stored !== normalized) localStorage.setItem(STORAGE_KEY, normalized)
+    return normalized
   } catch {
     return DEFAULT_LOTO_THEME_ID
   }
@@ -27,9 +37,7 @@ if (typeof window !== 'undefined') {
   // Another tab switched the theme: follow it live.
   window.addEventListener('storage', (event) => {
     if (event.key !== STORAGE_KEY) return
-    currentId = LOTO_THEMES.some((theme) => theme.id === event.newValue)
-      ? (event.newValue as string)
-      : DEFAULT_LOTO_THEME_ID
+    currentId = normalizeThemeId(event.newValue)
   })
 }
 
