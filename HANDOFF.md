@@ -6,7 +6,8 @@
 ## Loto «Аркада» theme (11-29)
 
 > Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
-> `341c7b6`, button-label follow-up in `6d09bdd`); not pushed/deployed yet.
+> `341c7b6`; button-label follow-up `6d09bdd`; roll/digit follow-up
+> `2678e91`); not pushed/deployed yet.
 
 **Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
 of another one», then said: «new theme has a good base, but lets migrate it
@@ -26,6 +27,13 @@ arcade theme instead of keeping it.
   `.loto-app::after`. Button labels use `IBM Plex Mono` 600 with +0.06em
   uppercase instead of `Handjet` (the pixel face was illegible at 14px);
   Handjet stays on the logo/scoreboard/winner title.
+- `SlotDigit.svelte` — digits read `var(--loto-font-digit,
+  var(--loto-font-display))`; arcade sets `--loto-font-digit` to
+  `Silkscreen`, so rolled numbers are a clear 8-bit face while other themes
+  keep their display font.
+- `loto-theme.css` — `.loto-roll:disabled` keeps `opacity: 1` and dims with
+  grayscale/brightness, so a rolling draw doesn't turn the button
+  transparent in any theme.
 - `lotoTheme.svelte.ts` — legacy stored `teletext` migrates to `arcade`.
 - `ChangelogDialog.svelte` — 1.45 (2026-11-29) now says «В лото добавлена
   тема «Аркада»».
@@ -40,6 +48,8 @@ default stays «Неон». The scanline overlay is purely visual
   (four tickets, balls, winner card) in arcade; preview route deleted.
 - Button-label follow-up: headless screenshot of the arcade rail shows
   crisp «НОВАЯ ИГРА» / «+1 МИН» / «+30 СЕК» / «НАЧАТЬ».
+- Roll/digit follow-up: preview screenshot shows the disabled roll solid
+  grey vs active cyan, and Silkscreen `4`/`7` in the scoreboard.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
