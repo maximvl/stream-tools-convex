@@ -357,6 +357,12 @@
 [data-loto-theme='arcade'] .loto-time-half {
   border-radius: 0;
   box-shadow: 4px 4px 0 #000000;
+  /* Handjet gets illegible at button sizes; keep the pixel look for the
+     logo/scoreboard and use the crisp HUD mono for labels. */
+  font-family: var(--loto-font-mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 [data-loto-theme='arcade'] .loto-theme-switch {
