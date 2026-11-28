@@ -5,6 +5,9 @@
 
 ## Loto themable styling + «Прямой эфир» skin (11-28)
 
+> Branch `maximvl/design`, merged into `main` in `b5d1a95` (theme system
+> commit `9f4d848`).
+
 **Ruling / intent:** user approved the proposed funky direction («that looks
 good, actually») but asked to «first make a theme system so that loto page
 users could switch in real time the styling, so that I can add different
