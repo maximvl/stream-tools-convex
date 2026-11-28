@@ -3,6 +3,46 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto theme switch full-block target + rename (11-28)
+
+> Applied directly on `main` in `e875ee7`.
+
+**Ruling / intent:** user asked to «make the whole theme block clickable to
+select theme, now its just a small select inside the block ez to missclick»
+and to «find a better name for classic, because its not really classic».
+
+**Changes:**
+
+- `LotoThemeSwitcher.svelte` — the row now renders a visible label, theme
+  name and chevron; the native `<select>` is transparent and stretched over
+  the whole block (`position: absolute; inset: 0`). Clicking anywhere opens
+  the OS theme list; keyboard focus is drawn on the block via
+  `:focus-within`.
+- `loto-theme.css` — switch row owns hover border/background, the displayed
+  name ellipsizes, chevron is decorative; native select is invisible.
+- `themes.ts` — default theme renamed `classic`/«Классика» →
+  `neon`/«Неон» (dark hall + neon accents), id, description, registry and
+  default id updated.
+- `lotoTheme.svelte.ts` — `LEGACY_THEME_IDS` maps stored `classic` → `neon`
+  and rewrites localStorage on read; storage events normalize too.
+- `docs/loto.md` — theming section now names `neon`.
+
+**Consequences:** the switch is one large target with the same native
+dropdown behaviour; existing users with `classic` stored migrate silently to
+`neon` (same look, new name). No visual style change to `neon` itself.
+
+**Verification:**
+
+- CDP check: `elementFromPoint` in the block returns the `select`; stored
+  `classic` loads as `neon` and is rewritten; switching to «Прямой эфир»
+  updates the label and `data-loto-theme` live.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- Headless screenshot shows «Неон» fully visible in the widened block.
+- No automated tests exist.
+
+**Pending:** deploy the frontend. Renaming a theme is one `name`/`id` pair
+in `themes.ts` if «Неон» needs another pass.
+
 ## Loto theme switch placement and width (11-28)
 
 > Applied directly on `main` in `c3ca900`.
