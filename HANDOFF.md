@@ -3,6 +3,32 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Lighten «Прямой эфир» background pattern (11-28)
+
+> Applied directly on `main` in `a5ad8ab`.
+
+**Ruling / intent:** user reported «in new theme the bg is too darkened, i
+can't see bg emoji pattern».
+
+**Changes:**
+
+- `themes.ts` — broadcast `BgPattern5` overlay alpha `0.82` → `0.45`;
+  `hoverOpacity` `0.35` → `1` (hover previously dimmed the tile further
+  instead of revealing it); removed the unused `opacity` key.
+
+**Consequences:** the emoji collage reads through the warm dark stage again
+in «Прямой эфир»; panels remain opaque so text contrast is unchanged.
+Hovering a tile now shows it at full opacity.
+
+**Verification:**
+
+- Headless Chromium screenshot of the broadcast page: pattern clearly
+  visible behind the rail/panels.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** deploy the frontend.
+
 ## Loto theme switch focus + typography (11-28)
 
 > Applied directly on `main` in `2ffbe4f`.
