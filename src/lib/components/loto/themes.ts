@@ -273,9 +273,8 @@ const broadcast: LotoTheme = {
   ],
   confettiColors: ['#d9412a', '#f4a63a', '#2f49c8', '#efe5ce', '#17140f'],
   background: {
-    opacity: 0.16,
-    hoverOpacity: 0.35,
-    overlay: 'rgba(16, 14, 11, 0.82)',
+    hoverOpacity: 1,
+    overlay: 'rgba(16, 14, 11, 0.45)',
     backgroundColor: '#100e0b',
   },
 }
