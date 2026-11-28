@@ -23,9 +23,11 @@ since there is no live re-sync). "Начать" → `playing`; "Ролл" →
 `rollNextNumber` (animation, then push + `drawPusher`; backend stores as
 source of truth, echoed to all tabs). Winner derived at
 `win_matches_amount` sequential matches → `winnerReporter`/`markFinished`
-stamp the backend; ticket creation halts. "Новая игра": backend → fresh row;
-offline → drop binding + local reset (survives re-auth via `ensureGame`
-flush). Mid-roll resets cancel the in-flight roll by generation.
+stamp the backend; ticket creation halts. "Новая игра": the board resets
+locally at once, then a fresh backend row is attached in the background
+(8s timeout → local mode + visible error); offline → drop binding + local
+reset (survives re-auth via `ensureGame` flush). Mid-roll resets cancel the
+in-flight roll by generation.
 
 ## RPS viewer onboarding
 
