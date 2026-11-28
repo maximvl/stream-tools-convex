@@ -14,7 +14,8 @@
 - Transport: frontend `lib/api.ts` → `https://chats.eventlab.dev/api/...`;
   backend mirror `convex/chatService.ts` (`fetchChatMessages/Batch`,
   fail-open `[]`, `Promise.allSettled` fan-out) for the confirm actions.
-  `ConnectionDialog` manages the connection list.
+  The merged `ConnectionDialog` manages both the connection list and each
+  channel's confirmation state / code.
 - Feature pages consume chat via `$effect(() => { store.newMessages... })`
   and route messages into their handlers (loto, vote, turnir voting, word,
   hex game). Per-platform fields (`twitchFields`, `vkFields`, …) carry
@@ -35,8 +36,9 @@
   `AuthStore`; invalid stored connections (empty channel, unknown server) are
   skipped client-side before any request, and bootstrap retries are bounded
   with backoff (the live subscription is the recovery path), so a failing
-  channel can never spin into an endless mutation loop. `AuthDialog` renders
-  confirm state per connection.
+  channel can never spin into an endless mutation loop. The merged
+  `ConnectionDialog` renders add/remove rows, per-channel confirm state, the
+  shared confirm code button and the instructions.
 - Backend writes are owner-gated (fail closed while auth loads): loto
   mutations require `owner_session_id` match; RPS ownership is channel
   identity (re-authed browsers pass). Loading history (tickets, matches) is

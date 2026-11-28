@@ -1,28 +1,13 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { useConvexClient, useQuery } from 'convex-svelte'
-  import { untrack } from 'svelte'
   import { api } from '../../../convex/_generated/api.js'
-  import AuthDialog from '$lib/components/auth/AuthDialog.svelte'
   import ConnectionDialog from '$lib/components/connections/ConnectionDialog.svelte'
   import Nav from '$lib/components/layout/Nav.svelte'
   import { Button } from '$lib/components/ui/button'
-  import { getChatStore } from '$lib/context'
   import { createTournament, tournamentHref, tournamentTitle } from '$lib/rps'
-  import { AuthStore } from '$lib/stores/authStore.svelte'
 
   const convex = useConvexClient()
-  const chatStore = getChatStore()
-  const authStore = new AuthStore()
-
-  $effect(() => {
-    untrack(() => {
-      authStore.connections.length = 0
-    })
-    chatStore.connections.value.forEach((c) => {
-      untrack(() => authStore.add(c))
-    })
-  })
 
   const tournaments = useQuery(api.rps.list, () => ({}))
 
@@ -60,9 +45,7 @@
       <h1 class="text-4xl font-extrabold tracking-tight">Камень-ножницы-бумага</h1>
       <p class="mt-2 text-muted-foreground">Турниры на выбывание со зрителями</p>
     </div>
-    <div class="flex w-[250px] justify-end">
-      <AuthDialog {authStore} />
-    </div>
+    <div class="flex w-[250px] justify-end"></div>
   </div>
 
   <div class="flex w-full max-w-2xl flex-col items-center gap-3">

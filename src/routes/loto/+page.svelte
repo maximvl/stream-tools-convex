@@ -52,7 +52,6 @@
   import { NumberToFancyName } from '$lib/components/loto/utils'
   import TicketPanel from '$lib/components/loto/TicketPanel.svelte'
   import { AuthStore } from '$lib/stores/authStore.svelte'
-  import AuthDialog from '$lib/components/auth/AuthDialog.svelte'
   import { applyLotoTheme, lotoTheme } from '$lib/stores/lotoTheme.svelte'
   import LotoThemeSwitcher from '$lib/components/loto/LotoThemeSwitcher.svelte'
   import '$lib/components/loto/loto-theme.css'
@@ -642,15 +641,6 @@
   // tickets are persisted via ticketSaver and reconciled from every backend
   // snapshot; unowned-source tickets stay local-only. Draws sync live too.
 
-  $effect(() => {
-    untrack(() => {
-      authStore.connections.length = 0
-    })
-    store.connections.value.forEach((c) => {
-      untrack(() => authStore.add(c))
-    })
-  })
-
   const vkConnections = $derived(
     store.connectedConnections.filter((connKey) => connKey.toLowerCase().startsWith('vkvideo')),
   )
@@ -770,8 +760,7 @@
         </div>
       {/if}
       <div class="fixed top-6 left-6 z-10 flex flex-col gap-4">
-        <ConnectionDialog triggerClass="loto-connection-trigger" />
-        <AuthDialog {authStore} />
+        <ConnectionDialog {authStore} triggerClass="loto-connection-trigger" />
         <div class="flex gap-2">
           <div class="flex-1">
             <LotoSettingsDialog />

@@ -3,6 +3,66 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Merge chat connections + confirmation into one dialog (11-29)
+
+**Ruling / intent:** user asked to «in frontend merge chat connections and
+confirmation modals into one» with a single surface where «you can add/remove
+chat channels there», «you see if connection is confirmed», and «you have a
+button to confirm and instructions».
+
+**Changes:**
+
+- `src/lib/components/connections/ConnectionDialog.svelte` — became the one
+  dialog. Keeps the local-list add/remove flow, mounts one headless
+  `AuthChannel` per persisted connection, syncs `ChatMessagesStore` →
+  `AuthStore`, and renders: per-channel `ConnectionEdit` rows, the shared
+  confirm-code button (`+мой <code>`, copy + start polling), the
+  `N из M` summary and the «Как это работает» instructions. The trigger now
+  also reports auth state: red ring per unconfirmed icon plus
+  «Подтверждено ✓» / «Нужно подтверждение». Auth state is fail-closed, same
+  as `LotoStore.isChannelAuthed`. Accepts optional `authStore` (loto passes
+  its own so backend gating and the dialog share one subscription set);
+  every other page gets a private store, so confirmation is visible app-wide.
+  Dialog body is capped at `max-h-[90dvh]` with scrolling.
+- `src/lib/components/connections/ConnectionEdit.svelte` — optional
+  `authStore` prop renders «Подтверждён» / «Не подтверждён» / «Проверка…»
+  (or «—» for a not-yet-persisted edit) next to server/channel/delete.
+- `src/lib/components/auth/AuthDialog.svelte` — deleted (contents merged
+  into `ConnectionDialog`).
+- `src/routes/loto/+page.svelte` — passes `authStore` to `ConnectionDialog`,
+  drops the separate `AuthDialog` render and the now-redundant page-level
+  connection→auth sync effect (the dialog owns it).
+- `src/routes/rps/+page.svelte` — drops its private `AuthStore`, sync effect
+  and `AuthDialog`; the single `ConnectionDialog` replaces both.
+- `src/lib/components/auth/AuthChannel.svelte` — comment now points at the
+  merged dialog.
+- `docs/chat-and-auth.md` — both chat-polling and auth sections describe the
+  merged dialog instead of two components.
+
+**Consequences:** every page that already showed `ConnectionDialog` now also
+shows confirmation state and confirm instructions; the separate
+«Подтверди аккаунт…» button is gone. Adding/removing channels still persists
+only on dialog close (unchanged), so a freshly added channel gets its badge
+after reopening. Pages without a passed store now run the normal
+`api.auth.check` bootstrap for each configured channel.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings.
+- `pnpm exec prettier --check` on all touched files → clean.
+- `pnpm build` → passes (`build/` written).
+- Local backend (`pnpm local:up`, `pnpm local:push`) + headless Chromium at
+  1440×900: home and loto screenshots show the merged trigger and dialog;
+  dialog text contains rows with «Не подтверждён», «Подтверждение аккаунтов»,
+  «Скопировать код подтверждения +мой wrmgj» and the instruction list; the
+  generated code proves `AuthChannel` is mounted through the merged dialog.
+- No automated tests exist.
+
+**Pending:** deploy the frontend (applied directly on `main`). Verification
+used a gitignored local `.env.local` (`VITE_CONVEX_URL=http://127.0.0.1:3210`,
+`PUBLIC_CONVEX_SITE_URL=http://127.0.0.1:3211`); the main worktree's cloud
+env is untouched. The local Docker stack was already running and was left up.
+
 ## Changelog 1.44 + push (11-28)
 
 **Ruling / intent:** user asked to «update change log and push».

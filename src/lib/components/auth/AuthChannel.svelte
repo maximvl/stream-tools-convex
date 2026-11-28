@@ -107,7 +107,7 @@
     session_id: sessionId ?? '',
   }))
 
-  // Mirror into the shared registry for AuthDialog + LotoStore.isChannelAuthed.
+  // Mirror into the shared registry for the connections dialog + LotoStore.isChannelAuthed.
   // Preserves isConfirming owned by confirmAuth.
   $effect(() => {
     const checking = booting || live.isLoading

@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { ChatConnection } from '$lib/types'
+  import type { AuthStore } from '$lib/stores/authStore.svelte'
   import { getChatStore } from '$lib/context'
+  import { connToKey } from '$lib/stores/chatMessagesStore.svelte'
   import { Button } from '$lib/components/ui/button'
   import { Trash2 } from '@lucide/svelte'
   import Input from '../ui/input/input.svelte'
@@ -9,9 +11,11 @@
   type Props = {
     connection: ChatConnection
     onRemove?: () => void
+    /** When provided, the row shows this channel's confirmation state. */
+    authStore?: AuthStore
   }
 
-  let { connection = $bindable(), onRemove }: Props = $props()
+  let { connection = $bindable(), onRemove, authStore }: Props = $props()
   const store = getChatStore()
 
   const connections = [
@@ -23,6 +27,14 @@
 
   const triggerContent = $derived(
     connections.find((f) => f.value === connection.server)?.label ?? 'Сервер',
+  )
+
+  // Local edits are persisted only when the dialog closes, so an edited
+  // channel may not have auth info yet — the badge stays muted until then.
+  const auth = $derived(
+    authStore && connection.channel.trim() !== ''
+      ? authStore.connectionInfo[connToKey(connection)]
+      : undefined,
   )
 </script>
 
@@ -43,6 +55,19 @@
     value={connection.channel}
     onchange={(e) => (connection.channel = (e.target as HTMLInputElement).value)}
   />
+  {#if authStore}
+    <div class="shrink-0 text-right text-xs whitespace-nowrap">
+      {#if auth?.isChecking || auth?.isConfirming}
+        <span class="text-muted-foreground">Проверка…</span>
+      {:else if auth?.authenticated}
+        <span class="font-semibold text-green-500">Подтверждён</span>
+      {:else if auth}
+        <span class="font-semibold text-red-500">Не подтверждён</span>
+      {:else}
+        <span class="text-muted-foreground">—</span>
+      {/if}
+    </div>
+  {/if}
   <Button
     variant="ghost"
     size="icon"
