@@ -20,7 +20,9 @@
 
 <Dialog.Root bind:open>
   <Dialog.Trigger>
-    <Button variant="outline" class="loto-panel loto-panel--flat w-full rounded-lg"
+    <Button
+      variant="outline"
+      class="loto-panel loto-panel--flat w-full rounded-xl transition-all hover:scale-105 active:scale-95"
       >Настройки</Button
     >
   </Dialog.Trigger>

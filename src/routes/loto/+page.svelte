@@ -778,7 +778,7 @@
             <LotoSettingsDialog />
           </div>
           <Button
-            class="loto-action flex-1 rounded-lg px-4 py-2 text-sm font-black tracking-tighter uppercase shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+            class="loto-action flex-1 rounded-xl px-4 py-2 text-sm font-black tracking-tighter uppercase shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
             onclick={startNewGame}
             disabled={newGamePending}
           >
@@ -814,7 +814,7 @@
       <div class="absolute top-30 right-20 w-fit">
         {#if lotoStore.streamerTickets.length === 0 && canGenerateStreamerTicket}
           <Button
-            class="loto-info rounded-xl border px-4 py-2 text-base font-medium disabled:opacity-50"
+            class="loto-info rounded-xl border px-4 py-2 text-base font-medium shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
             onclick={() => addStreamer()}
             disabled={addingStreamer}
           >
