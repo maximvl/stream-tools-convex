@@ -105,6 +105,13 @@
   background: var(--loto-roll-hover);
 }
 
+/* A rolling draw disables the button; keep it solid so the board doesn't
+   look like the control vanished, just visibly inactive. */
+.loto-roll:disabled {
+  opacity: 1;
+  filter: grayscale(0.55) brightness(0.78);
+}
+
 .loto-info {
   background: var(--loto-info-bg);
   border-color: var(--loto-info-border);

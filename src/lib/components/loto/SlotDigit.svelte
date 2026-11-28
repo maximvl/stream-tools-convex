@@ -100,6 +100,6 @@
   }
 
   .loto-slot-digit-value {
-    font-family: var(--loto-font-display);
+    font-family: var(--loto-font-digit, var(--loto-font-display));
   }
 </style>
