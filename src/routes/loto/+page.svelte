@@ -770,7 +770,6 @@
         </div>
       {/if}
       <div class="fixed top-6 left-6 z-10 flex flex-col gap-4">
-        <LotoThemeSwitcher />
         <ConnectionDialog triggerClass="loto-connection-trigger" />
         <AuthDialog {authStore} />
         <div class="flex gap-2">
@@ -785,6 +784,7 @@
             {newGamePending ? 'Создаём игру…' : 'Новая игра'}
           </Button>
         </div>
+        <LotoThemeSwitcher />
         {#if lotoStore.gameState === 'registration'}
           <div class="loto-panel flex flex-col gap-2 rounded-xl p-2">
             <div class="text-center">Таймер</div>

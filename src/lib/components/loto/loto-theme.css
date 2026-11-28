@@ -203,13 +203,23 @@
   text-transform: uppercase;
 }
 
+.loto-theme-switch > span {
+  flex: none;
+}
+
 .loto-theme-switch select {
-  max-width: 8.5rem;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
   border: 0;
+  padding: 0.1rem 0;
   background: transparent;
   color: var(--loto-text);
   font: inherit;
+  line-height: 1.4;
   letter-spacing: 0.06em;
+  text-overflow: ellipsis;
   text-transform: none;
   cursor: pointer;
 }
