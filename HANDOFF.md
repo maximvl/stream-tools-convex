@@ -3,6 +3,28 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Changelog 1.44 + push (11-28)
+
+**Ruling / intent:** user asked to «update change log and push».
+
+**Changes:**
+
+- `ChangelogDialog.svelte` — new 1.44 entry dated 2026-11-28 covering the
+  loto theme system, «Неон»/«Прямой эфир», live switching + persistence,
+  themed connection/settings triggers and the lightened broadcast
+  background. Committed in `3fde68e`.
+
+**Consequences:** next visit with the old `lastSeenVersion` opens the
+«Что нового» dialog with the 1.44 entry.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- `git push origin main` succeeded: `d6e9dcc..3fde68e` (all accumulated
+  theme commits, including this changelog).
+
+**Pending:** deploy the frontend (`main` is pushed, deployment is separate).
+
 ## Lighten «Прямой эфир» background pattern (11-28)
 
 > Applied directly on `main` in `a5ad8ab`.
