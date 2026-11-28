@@ -3,36 +3,39 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
-## Loto «Телетекст» theme (11-29)
+## Loto «Аркада» theme (11-29)
 
-> Applied on `main` in `341c7b6`; not pushed/deployed yet.
+> Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
+> `341c7b6`); not pushed/deployed yet.
 
 **Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
-of another one». Delivered a third theme that is deliberately unlike both
-existing ones.
+of another one», then said: «new theme has a good base, but lets migrate it
+to retro-game theme idea». The teletext skin was converted into an 8-bit
+arcade theme instead of keeping it.
 
 **Changes:**
 
-- `themes.ts` — `teletext` theme: black CRT/teletext screen, `Handjet`
-  pixel display font + `IBM Plex Mono` body, saturated teletext palette
-  (yellow/cyan/green/red/magenta/blue), bright tickets with black text,
-  square logo badge showing page `100`, faint emoji pattern behind a 78%
-  black overlay. Google Fonts URL loads only while active.
-- `loto-theme.css` — teletext-only structure: square corners, 2px panel
-  borders, yellow scoreboard frame, no shadows, black ticket borders,
-  ink player names on bright tickets, block-style buttons.
-- `ChangelogDialog.svelte` — 1.45 (2026-11-29): «В лото добавлена тема
-  «Телетекст»».
+- `themes.ts` — third theme is now `arcade`/«Аркада»: deep navy stage,
+  `Handjet` pixel display font + `IBM Plex Mono` HUD body, neon
+  cyan/magenta/yellow/green/red accents, dark player-card tickets with neon
+  borders and bright number cells, logo badge `1UP`, faint emoji pattern
+  behind a 62% navy overlay. Google Fonts load only while active.
+- `loto-theme.css` — arcade structure: square corners, 2px panel borders,
+  hard 4px black shadows, cyan scoreboard frame, chunky buttons, winner card
+  with magenta ring, and a fixed CRT scanline/vignette overlay on
+  `.loto-app::after`.
+- `lotoTheme.svelte.ts` — legacy stored `teletext` migrates to `arcade`.
+- `ChangelogDialog.svelte` — 1.45 (2026-11-29) now says «В лото добавлена
+  тема «Аркада»».
 
-**Consequences:** the switcher lists three themes automatically; default
-stays «Неон». «Телетекст» intentionally has a darker background than
-«Прямой эфир» (CRT screen), but the emoji collage is still faintly visible.
-No game logic changed.
+**Consequences:** the switcher lists «Неон», «Прямой эфир», «Аркада»;
+default stays «Неон». The scanline overlay is purely visual
+(`pointer-events: none`), so interaction is unchanged. No game logic changed.
 
 **Verification:**
 
 - Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
-  (three tickets, balls, winner card) in teletext; preview route deleted.
+  (four tickets, balls, winner card) in arcade; preview route deleted.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
