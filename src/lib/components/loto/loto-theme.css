@@ -372,7 +372,8 @@
   text-transform: uppercase;
 }
 
-[data-loto-theme='arcade'] .loto-theme-switch {
+[data-loto-theme='arcade'] .loto-theme-switch,
+[data-loto-theme='arcade'] .loto-slot-digit {
   border-radius: 0;
 }
 

@@ -284,11 +284,11 @@ const arcade: LotoTheme = {
   name: 'Аркада',
   description: '8-битная аркада: тёмный зал, пиксельные шрифты, неоновые спрайты.',
   fontHref:
-    'https://fonts.googleapis.com/css2?family=Handjet:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap',
+    'https://fonts.googleapis.com/css2?family=Handjet:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap',
   vars: {
     '--loto-font-body': "'IBM Plex Mono', ui-monospace, monospace",
     '--loto-font-display': "'Handjet', 'IBM Plex Mono', monospace",
-    '--loto-font-digit': "'Silkscreen', 'IBM Plex Mono', monospace",
+    '--loto-font-digit': "'Press Start 2P', 'IBM Plex Mono', monospace",
     '--loto-font-mono': "'IBM Plex Mono', ui-monospace, monospace",
 
     '--loto-text': '#f2f2f2',
