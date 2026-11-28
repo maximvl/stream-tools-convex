@@ -20,9 +20,9 @@
 
 <Dialog.Root bind:open>
   <Dialog.Trigger>
-    <Button variant="outline" class="w-full">Настройки</Button>
+    <Button variant="outline" class="loto-panel w-full">Настройки</Button>
   </Dialog.Trigger>
-  <Dialog.Content class="bg-card2">
+  <Dialog.Content class="loto-dialog">
     <Dialog.Header>Настройки лото</Dialog.Header>
     <div class="flex max-h-[70vh] flex-col gap-8 overflow-y-auto pr-6">
       <div class="flex flex-col gap-4">

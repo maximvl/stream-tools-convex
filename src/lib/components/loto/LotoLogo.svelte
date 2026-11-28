@@ -29,38 +29,38 @@
   })
 </script>
 
-<div class={cn('relative flex items-center justify-center gap-4', className)}>
+<div class={cn('loto-logo relative flex items-center justify-center gap-4', className)}>
   <div class="relative">
     <div
-      class="absolute inset-0 animate-pulse rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 opacity-50 blur-xl"
+      class="loto-logo-glow absolute inset-0 animate-pulse rounded-full opacity-50 blur-xl"
     ></div>
     <div
-      class="relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-4xl font-black text-white shadow-lg"
+      class="loto-logo-badge relative flex h-24 w-24 items-center justify-center text-4xl font-black shadow-lg"
       class:animate-fun-bounce={isAnimating}
     >
-      🎱
+      <span class="loto-logo-emoji">🎱</span>
     </div>
   </div>
   <div class="flex flex-col">
     <h1
-      class="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-6xl font-black tracking-tighter text-transparent uppercase italic"
+      class="loto-logo-title bg-clip-text text-6xl font-black text-transparent uppercase"
       class:animate-vibrant-shimmer={isAnimating}
     >
       Лото&nbsp;
     </h1>
     <div class="flex gap-2">
       <div
-        class="h-2 w-4 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+        class="loto-logo-dot loto-logo-dot--1 h-2 w-4 rounded-full"
         class:animate-dot-bounce={isAnimating}
         style="animation-delay: 0s;"
       ></div>
       <div
-        class="h-2 w-4 rounded-full bg-gradient-to-r from-pink-500 to-orange-500"
+        class="loto-logo-dot loto-logo-dot--2 h-2 w-4 rounded-full"
         class:animate-dot-bounce={isAnimating}
         style="animation-delay: 0.1s;"
       ></div>
       <div
-        class="h-2 w-4 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500"
+        class="loto-logo-dot loto-logo-dot--3 h-2 w-4 rounded-full"
         class:animate-dot-bounce={isAnimating}
         style="animation-delay: 0.2s;"
       ></div>
@@ -69,6 +69,45 @@
 </div>
 
 <style>
+  .loto-logo-glow {
+    background-image: var(--loto-logo-glow);
+  }
+
+  .loto-logo-badge {
+    background: var(--loto-logo-badge-bg);
+    color: var(--loto-logo-badge-fg);
+    border-radius: var(--loto-logo-badge-radius);
+    box-shadow: var(--loto-logo-badge-shadow);
+    font-family: var(--loto-font-display);
+  }
+
+  .loto-logo-badge::after {
+    content: var(--loto-logo-badge-mark);
+  }
+
+  .loto-logo-emoji {
+    display: var(--loto-logo-emoji-display);
+  }
+
+  .loto-logo-title {
+    background-image: var(--loto-logo-gradient);
+    font-family: var(--loto-font-display);
+    font-style: var(--loto-logo-font-style);
+    letter-spacing: var(--loto-logo-title-tracking);
+  }
+
+  .loto-logo-dot--1 {
+    background: var(--loto-logo-dot-1);
+  }
+
+  .loto-logo-dot--2 {
+    background: var(--loto-logo-dot-2);
+  }
+
+  .loto-logo-dot--3 {
+    background: var(--loto-logo-dot-3);
+  }
+
   @keyframes fun-bounce {
     0%,
     100% {

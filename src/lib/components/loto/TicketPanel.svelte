@@ -30,7 +30,7 @@
 </script>
 
 <div
-  class="bg-card2 col-start-1 row-start-2 w-0 min-w-full rounded-xl border border-border/80 p-3 wrap-break-word shadow-inner"
+  class="loto-panel col-start-1 row-start-2 w-0 min-w-full rounded-xl border p-3 wrap-break-word shadow-inner"
 >
   <div
     class="flex max-h-40 max-w-full flex-col gap-2 overflow-y-auto text-left"

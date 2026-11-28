@@ -7,6 +7,7 @@
   import type { LotoTicket } from './types'
   import { TrophyIcon } from '@lucide/svelte'
   import { getLotoStore } from '$lib/stores/lotoStore.svelte'
+  import { lotoTheme } from '$lib/stores/lotoTheme.svelte'
   import ServerIcon from '../common/ServerIcon.svelte'
 
   type Props = {
@@ -48,127 +49,13 @@
     return Math.abs(hash)
   }
 
-  // Ticket style options
-  // const ticketStyles = [
-  //   {
-  //     // Style 0: Purple solid
-  //     border: 'border-purple-500',
-  //     bg: 'bg-purple-900',
-  //     shadow: 'shadow-purple-500',
-  //     glow: 'hover:shadow-purple-500',
-  //   },
-  //   {
-  //     // Style 1: Blue solid
-  //     border: 'border-blue-500',
-  //     bg: 'bg-blue-900',
-  //     shadow: 'shadow-blue-500',
-  //     glow: 'hover:shadow-blue-500',
-  //   },
-  //   {
-  //     // Style 2: Pink solid
-  //     border: 'border-pink-500',
-  //     bg: 'bg-pink-900',
-  //     shadow: 'shadow-pink-500',
-  //     glow: 'hover:shadow-pink-500',
-  //   },
-  //   {
-  //     // Style 3: Green solid
-  //     border: 'border-green-500',
-  //     bg: 'bg-green-900',
-  //     shadow: 'shadow-green-500',
-  //     glow: 'hover:shadow-green-500',
-  //   },
-  //   {
-  //     // Style 4: Orange solid
-  //     border: 'border-orange-500',
-  //     bg: 'bg-orange-900',
-  //     shadow: 'shadow-orange-500',
-  //     glow: 'hover:shadow-orange-500',
-  //   },
-  //   {
-  //     // Style 5: Cyan solid
-  //     border: 'border-cyan-500',
-  //     bg: 'bg-cyan-900',
-  //     shadow: 'shadow-cyan-500',
-  //     glow: 'hover:shadow-cyan-500',
-  //   },
-  //   {
-  //     // Style 6: Rose solid
-  //     border: 'border-rose-500',
-  //     bg: 'bg-rose-900',
-  //     shadow: 'shadow-rose-500',
-  //     glow: 'hover:shadow-rose-500',
-  //   },
-  //   {
-  //     // Style 7: Indigo solid
-  //     border: 'border-indigo-500',
-  //     bg: 'bg-indigo-900',
-  //     shadow: 'shadow-indigo-500',
-  //     glow: 'hover:shadow-indigo-500',
-  //   },
-  // ]
-
-  const ticketStyles = [
-    // {
-    //   // Style 0: Warm Stone — neutral anchor, great for a "default" card
-    //   border: 'border-stone-500',
-    //   bg: 'bg-stone-800',
-    //   shadow: 'shadow-stone-900',
-    //   glow: 'hover:shadow-stone-600',
-    // },
-    {
-      // Style 1: Deep Wine — rich, desaturated red
-      border: 'border-rose-900',
-      bg: 'bg-rose-800',
-      shadow: 'shadow-rose-950',
-      glow: 'hover:shadow-rose-900',
-    },
-    {
-      // Style 2: Burned Terracotta — earthy orange-brown
-      border: 'border-orange-900',
-      bg: 'bg-orange-800',
-      shadow: 'shadow-orange-950',
-      glow: 'hover:shadow-orange-900',
-    },
-    {
-      // Style 3: Deep Olive — muted yellow-green, almost bronze in dark mode
-      border: 'border-yellow-900',
-      bg: 'bg-yellow-800',
-      shadow: 'shadow-yellow-950',
-      glow: 'hover:shadow-yellow-900',
-    },
-    {
-      // Style 4: Forest Moss — natural, desaturated green
-      border: 'border-emerald-900',
-      bg: 'bg-emerald-900',
-      shadow: 'shadow-emerald-950',
-      glow: 'hover:shadow-emerald-900',
-    },
-    {
-      // Style 5: Deep Teal — muted cyan, keeps the cool tones grounded
-      border: 'border-teal-800',
-      bg: 'bg-teal-800',
-      shadow: 'shadow-teal-950',
-      glow: 'hover:shadow-teal-800',
-    },
-    {
-      // Style 6: Midnight Indigo — deep blue with a hint of purple
-      border: 'border-indigo-900',
-      bg: 'bg-indigo-800',
-      shadow: 'shadow-indigo-950',
-      glow: 'hover:shadow-indigo-900',
-    },
-    {
-      // Style 7: Deep Plum — muted purple, no neon energy
-      border: 'border-purple-900',
-      bg: 'bg-purple-800',
-      shadow: 'shadow-purple-950',
-      glow: 'hover:shadow-purple-900',
-    },
-  ]
-
-  // Select style based on username
-  const selectedStyle = $derived(ticketStyles[hashString(user.displayName) % ticketStyles.length])
+  // Ticket color comes from the active theme; themes decide how many
+  // palettes exist, so adding one never requires touching this component.
+  const palette = $derived(
+    lotoTheme.theme.ticketPalettes[
+      hashString(user.displayName) % lotoTheme.theme.ticketPalettes.length
+    ],
+  )
 
   function formatTime(timestamp: number) {
     const formatter = new Intl.DateTimeFormat('ru-RU', {
@@ -186,20 +73,20 @@
 
 <div
   class={cn(
-    'flex w-fit flex-col gap-3 rounded-xl border p-4 shadow-sm transition-all',
-    cn(selectedStyle.border, selectedStyle.bg, selectedStyle.shadow, selectedStyle.glow),
+    'loto-ticket flex w-fit flex-col gap-3 rounded-xl border p-4 transition-all',
     className,
   )}
+  style="--loto-ticket-bg: {palette.bg}; --loto-ticket-border: {palette.border}; --loto-ticket-shadow: {palette.shadow}; --loto-ticket-glow: {palette.glow}"
 >
   <div class="flex items-center justify-between gap-4">
     <div class="flex items-center gap-2 text-xl">
       <UserBadges {user} />
-      <PlayerName {user} name={ticket.owner_name} class="truncate" />
+      <PlayerName {user} name={ticket.owner_name} class="loto-player-name truncate" />
     </div>
     <div class="flex items-center gap-2">
       {#if ticket.type === 'points'}
         <span
-          class="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-sm font-black tracking-wider text-yellow-600 uppercase"
+          class="loto-ticket-badge shrink-0 rounded-full px-2 py-0.5 text-sm font-black tracking-wider uppercase"
         >
           Бонус
         </span>
@@ -208,7 +95,7 @@
         <Tooltip.Root>
           <Tooltip.Trigger>
             <div
-              class="inline-flex items-center gap-2 rounded-full border border-yellow-500 bg-yellow-900 px-3 py-1 text-yellow-200 shadow"
+              class="loto-ticket-trophy inline-flex items-center gap-2 rounded-full border px-3 py-1 shadow"
             >
               <TrophyIcon class="h-4 w-4" />
               <span class="font-bold">{userWinsTimestamps.length}</span>
@@ -246,14 +133,14 @@
     {#each ticket.value as num, id (id)}
       <div
         class={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 text-2xl font-normal transition-all duration-300',
+          'loto-ticket-cell flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 text-2xl font-normal transition-all duration-300',
           isWinnerMatch(num)
-            ? 'scale-110 border-green-500 bg-green-500 text-green-950'
+            ? 'loto-ticket-cell--win scale-110'
             : isLastRolledMatch(num)
-              ? 'scale-110 border-orange-500 bg-orange-500 text-orange-950'
+              ? 'loto-ticket-cell--last scale-110'
               : isMatched(num)
-                ? 'scale-105 border-yellow-400 bg-yellow-400 text-yellow-950'
-                : 'border-slate-700 bg-slate-800 text-slate-300', // <- changed
+                ? 'loto-ticket-cell--match scale-105'
+                : '',
         )}
       >
         {num}
@@ -261,14 +148,62 @@
     {/each}
   </div>
   {#if showTimestamp}
-    <div class="text-sm text-white">
+    <div class="loto-mono text-sm">
       Выдан {new Date(ticket.created_at).toLocaleString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
-        second: 'numeric',
+        second: '2-digit',
         fractionalSecondDigits: 3,
         hour12: false,
       })}
     </div>
   {/if}
 </div>
+
+<style>
+  .loto-ticket {
+    background-color: var(--loto-ticket-bg);
+    border-color: var(--loto-ticket-border);
+    box-shadow: 0 1px 2px 0 var(--loto-ticket-shadow);
+    color: var(--loto-ticket-fg);
+  }
+
+  .loto-ticket:hover {
+    box-shadow: 0 8px 20px -6px var(--loto-ticket-glow);
+  }
+
+  .loto-ticket-cell {
+    background-color: var(--loto-ticket-cell-bg);
+    border-color: var(--loto-ticket-cell-border);
+    color: var(--loto-ticket-cell-fg);
+  }
+
+  .loto-ticket-cell--match {
+    background-color: var(--loto-ticket-match-bg);
+    border-color: var(--loto-ticket-match-border);
+    color: var(--loto-ticket-match-fg);
+  }
+
+  .loto-ticket-cell--last {
+    background-color: var(--loto-ticket-last-bg);
+    border-color: var(--loto-ticket-last-border);
+    color: var(--loto-ticket-last-fg);
+  }
+
+  .loto-ticket-cell--win {
+    background-color: var(--loto-ticket-win-bg);
+    border-color: var(--loto-ticket-win-border);
+    color: var(--loto-ticket-win-fg);
+  }
+
+  .loto-ticket-badge {
+    background-color: var(--loto-badge-bg);
+    color: var(--loto-badge-fg);
+  }
+
+  .loto-ticket-trophy {
+    background-color: var(--loto-trophy-bg);
+    border-color: var(--loto-trophy-border);
+    color: var(--loto-trophy-fg);
+  }
+</style>
