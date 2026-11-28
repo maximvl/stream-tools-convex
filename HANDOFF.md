@@ -58,7 +58,8 @@ after reopening. Pages without a passed store now run the normal
   generated code proves `AuthChannel` is mounted through the merged dialog.
 - No automated tests exist.
 
-**Pending:** deploy the frontend (applied directly on `main`). Verification
+**Pending:** deploy the frontend. Feature commit `730bab0` was pushed to
+`origin/main`. Verification
 used a gitignored local `.env.local` (`VITE_CONVEX_URL=http://127.0.0.1:3210`,
 `PUBLIC_CONVEX_SITE_URL=http://127.0.0.1:3211`); the main worktree's cloud
 env is untouched. The local Docker stack was already running and was left up.
