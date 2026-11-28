@@ -3,6 +3,36 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto theme switch focus + typography (11-28)
+
+> Applied directly on `main` in `2ffbe4f`.
+
+**Ruling / intent:** user said «the theme selector gets too much of a
+highlight when selected - remove that, also the font its using is weird type
+or size, align it with other elements».
+
+**Changes:**
+
+- `loto-theme.css` — removed the 2px accent outline on `:focus-within`;
+  keyboard focus now only changes the border to `--loto-accent-soft`.
+  Typography switched from 10.4px mono uppercase to the body font at
+  `0.875rem`, normal letter-spacing/weight, padding `0.5rem 0.75rem` so the
+  row height matches «Настройки».
+
+**Consequences:** no large ring after picking a theme; the row reads like
+the rest of the rail. The invisible native select still covers the whole
+block, so click behaviour is unchanged.
+
+**Verification:**
+
+- Computed styles after clicking: `font-size: 14px`, system body font,
+  border switches to accent-soft, no visible outline.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean;
+  headless screenshot of the rail.
+- No automated tests exist.
+
+**Pending:** deploy the frontend.
+
 ## Loto theme switch full-block target + rename (11-28)
 
 > Applied directly on `main` in `e875ee7`.
