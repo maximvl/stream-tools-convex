@@ -22,13 +22,14 @@ there. Secondary worktrees do not get the file until it is merged.
 
 **Verification:** Prettier check clean. No code/build impact.
 
-**Pending:** commit `AGENTS.md`. Existing secondary worktrees (`fixes`,
-`auc-integration`) will not have it until they merge/rebase onto main.
+**Pending:** none — `AGENTS.md` committed in `df28201`. Existing secondary
+worktrees (`fixes`, `auc-integration`) will not have it until they
+merge/rebase onto main.
 
 ## Loto "Новая игра": instant local reset (11-28)
 
-> Worktree `maximvl/fixes`, branch `maximvl/fixes`, based on `d9086de`; not
-> merged into `main` and not part of the ownership work below.
+> Worktree `maximvl/fixes`, branch `maximvl/fixes`, based on `d9086de`;
+> merged into `main` in `1617bcb` together with the ownership work below.
 
 **Ruling / intent:** "Новая игра" must always respond to the click. Prod
 reports showed the button could look dead: the entire reset was gated on the
@@ -58,6 +59,11 @@ sync watchdog fired.
 - Auto-rotation keeps create-before-reset and `preservePending`, so a failed
   rotation leaves the current board untouched. It also uses the timeout and
   generation guard.
+- Merge integration with the ownership work: a manual press still leaves a
+  zero-channel idle backend game alone when a session exists (no binding
+  drop, no local reset), and both manual and auto-rotation only persist
+  drafts whose source channel this session owns; unowned channels stay
+  local-only.
 
 **Changes:**
 
@@ -86,16 +92,18 @@ sync watchdog fired.
 
 **Verification:**
 
-- `pnpm check` → 0 errors, 0 warnings.
-- `pnpm build` → passes (static adapter writes `build/`).
+- `pnpm check` → 0 errors, 0 warnings (on the branch and again on merged
+  `main`).
+- `pnpm build` → passes (static adapter writes `build/`; run on merged
+  `main`).
 - Prettier clean on all touched files.
+- One merge conflict in `src/routes/loto/+page.svelte` (our new-game flow vs
+  the ownership changes); resolved by keeping the ownership/idle-game rules
+  and applying the optimistic reset on top.
 - No live backend/two-tab runtime test; the repo still has no automated tests.
 
 **Pending:**
 
-- Commit/merge `maximvl/fixes` (4 uncommitted files at time of writing:
-  `docs/flows.md`, `src/lib/components/changelog/ChangelogDialog.svelte`,
-  `src/lib/constants.ts`, `src/routes/loto/+page.svelte`).
 - Deploy the frontend. No backend/schema change in this fix.
 - Consider an automated test for the click path once a harness exists.
 
