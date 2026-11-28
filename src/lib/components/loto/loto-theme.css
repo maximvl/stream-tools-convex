@@ -23,6 +23,10 @@
   color: var(--loto-text);
 }
 
+.loto-panel--flat {
+  box-shadow: none;
+}
+
 .loto-panel--plain {
   background: transparent;
   border-color: transparent;
@@ -213,6 +217,24 @@
 .loto-theme-switch select:focus-visible {
   outline: 2px solid var(--loto-accent);
   outline-offset: 2px;
+}
+
+/* ---------- connection trigger ---------- */
+
+/* The page skins only the trigger; the dialog keeps the app-wide styling. */
+.loto-connection-trigger {
+  background: transparent;
+}
+
+.loto-connection-trigger > button {
+  background: var(--loto-panel-bg);
+  border-color: var(--loto-panel-border);
+  color: var(--loto-text);
+  box-shadow: var(--loto-panel-shadow);
+}
+
+.loto-connection-trigger > button:hover {
+  background: color-mix(in srgb, var(--loto-panel-bg) 88%, var(--loto-text));
 }
 
 /* Portaled dialogs: tokens live on <html>, so the class is enough. */

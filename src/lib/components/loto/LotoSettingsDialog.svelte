@@ -20,7 +20,9 @@
 
 <Dialog.Root bind:open>
   <Dialog.Trigger>
-    <Button variant="outline" class="loto-panel w-full">Настройки</Button>
+    <Button variant="outline" class="loto-panel loto-panel--flat w-full rounded-lg"
+      >Настройки</Button
+    >
   </Dialog.Trigger>
   <Dialog.Content class="loto-dialog">
     <Dialog.Header>Настройки лото</Dialog.Header>

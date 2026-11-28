@@ -8,6 +8,11 @@
   import { Plus } from '@lucide/svelte'
   import { connToKey } from '$lib/stores/chatMessagesStore.svelte'
   import ServerIcon from '../common/ServerIcon.svelte'
+  import { cn } from '$lib/utils'
+
+  // The surrounding page can theme just the trigger without forking the
+  // dialog contents (e.g. the loto page skins its left rail).
+  let { triggerClass = 'bg-card2' }: { triggerClass?: string } = $props()
 
   const store = getChatStore()
 
@@ -41,7 +46,7 @@
 
 <Dialog.Root bind:open>
   <Dialog.Trigger>
-    <div class="bg-card2 w-full rounded-lg">
+    <div class={cn('w-full rounded-lg', triggerClass)}>
       <Button variant="outline" class="flex h-auto w-full flex-col px-3 py-1.5">
         <div class="font-medium">Подключение чатов</div>
         <div class="mt-1 flex gap-1.5">
