@@ -13,6 +13,9 @@
   loto theme system, «Неон»/«Прямой эфир», live switching + persistence,
   themed connection/settings triggers and the lightened broadcast
   background. Committed in `3fde68e`.
+- Follow-up on request («just mention that themes were added, don't put all
+  tech details there»): the four bullets were reduced to one user-facing
+  line in `53c9d97`; technical details remain only in this log.
 
 **Consequences:** next visit with the old `lastSeenVersion` opens the
 «Что нового» dialog with the 1.44 entry.
