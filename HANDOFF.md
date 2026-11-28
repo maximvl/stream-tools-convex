@@ -3,6 +3,36 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto theme switch placement and width (11-28)
+
+> Applied directly on `main` in `c3ca900`.
+
+**Ruling / intent:** user asked to «put the theme switch more down there,
+closer to timer» and reported that «the theme name text seems to be cut».
+
+**Changes:**
+
+- `src/routes/loto/+page.svelte` — `<LotoThemeSwitcher />` moved from the
+  top of the fixed rail (above «Подключение чатов») to between the
+  settings/new-game row and the timer panel.
+- `loto-theme.css` — the select no longer uses `max-width: 8.5rem`; it now
+  flexes to the remaining rail width (`flex: 1; min-width: 0`), has explicit
+  line-height/padding, and `text-overflow: ellipsis` for future long names.
+  The «Тема» label is `flex: none`.
+
+**Consequences:** the switch sits right above the timer, and «Прямой эфир»
+is fully visible with the native arrow on the far right at the current rail
+width. Longer theme names ellipsize instead of clipping.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- Headless Chromium screenshot of the broadcast rail shows the new order and
+  the full theme name.
+- No automated tests exist.
+
+**Pending:** deploy the frontend.
+
 ## Loto action button consistency (11-28)
 
 > Applied directly on `main` in `f0de291`.
