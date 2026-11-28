@@ -6,7 +6,7 @@
 ## Loto «Аркада» theme (11-29)
 
 > Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
-> `341c7b6`); not pushed/deployed yet.
+> `341c7b6`, button-label follow-up in `6d09bdd`); not pushed/deployed yet.
 
 **Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
 of another one», then said: «new theme has a good base, but lets migrate it
@@ -23,7 +23,9 @@ arcade theme instead of keeping it.
 - `loto-theme.css` — arcade structure: square corners, 2px panel borders,
   hard 4px black shadows, cyan scoreboard frame, chunky buttons, winner card
   with magenta ring, and a fixed CRT scanline/vignette overlay on
-  `.loto-app::after`.
+  `.loto-app::after`. Button labels use `IBM Plex Mono` 600 with +0.06em
+  uppercase instead of `Handjet` (the pixel face was illegible at 14px);
+  Handjet stays on the logo/scoreboard/winner title.
 - `lotoTheme.svelte.ts` — legacy stored `teletext` migrates to `arcade`.
 - `ChangelogDialog.svelte` — 1.45 (2026-11-29) now says «В лото добавлена
   тема «Аркада»».
@@ -36,6 +38,8 @@ default stays «Неон». The scanline overlay is purely visual
 
 - Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
   (four tickets, balls, winner card) in arcade; preview route deleted.
+- Button-label follow-up: headless screenshot of the arcade rail shows
+  crisp «НОВАЯ ИГРА» / «+1 МИН» / «+30 СЕК» / «НАЧАТЬ».
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
