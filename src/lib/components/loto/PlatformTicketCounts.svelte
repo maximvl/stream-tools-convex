@@ -29,9 +29,9 @@
 
 <div class={cn('flex items-center justify-center', className)}>
   {#each platforms as platform (platform)}
-    <div class="flex items-center gap-2 rounded-lg bg-muted/30 px-3 py-1.5">
+    <div class="loto-pill flex items-center gap-2 rounded-lg px-3 py-1.5">
       <ServerIcon server={platform} status="connected" />
-      <span class="text-xl font-bold text-muted-foreground">
+      <span class="loto-muted text-xl font-bold">
         {ticketsByPlatform[platform]}
       </span>
     </div>

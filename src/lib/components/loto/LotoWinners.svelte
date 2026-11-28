@@ -41,7 +41,7 @@
 {/each}
 
 <div
-  class="bg-card2 flex max-w-70 flex-col gap-2 rounded-lg p-2"
+  class="loto-panel flex max-w-70 flex-col gap-2 rounded-lg p-2"
   role="region"
   aria-label="Прошлые победители"
 >
@@ -56,7 +56,7 @@
           status="connected"
           class="h-4 w-4 shrink-0 opacity-70 transition-opacity hover:opacity-100"
         />
-        <span class="text-sm text-muted-foreground">{formatTime(winner.created_at)}</span>
+        <span class="loto-muted text-sm">{formatTime(winner.created_at)}</span>
         <span class="truncate text-lg font-bold">{winner.username}</span>
 
         <Tooltip>

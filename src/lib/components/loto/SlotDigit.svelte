@@ -78,14 +78,13 @@
 
 <div
   bind:this={container}
-  class={cn(
-    'relative h-16 w-10 overflow-hidden rounded-lg border border-primary/20 bg-background shadow-inner',
-    className,
-  )}
+  class={cn('loto-slot-digit relative h-16 w-10 overflow-hidden rounded-lg', className)}
 >
   <div bind:this={strip} class="absolute top-0 left-0 flex w-full flex-col">
     {#each repeatedDigits as d, i (i)}
-      <div class="flex h-16 w-full shrink-0 items-center justify-center text-4xl font-black">
+      <div
+        class="loto-slot-digit-value flex h-16 w-full shrink-0 items-center justify-center text-4xl font-black"
+      >
         {d}
       </div>
     {/each}
@@ -93,5 +92,14 @@
 </div>
 
 <style>
-  /* No additional overlay to keep digits clear and high-contrast */
+  .loto-slot-digit {
+    background: var(--loto-digit-bg);
+    border: 1px solid var(--loto-digit-border);
+    color: var(--loto-digit-fg);
+    box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.25);
+  }
+
+  .loto-slot-digit-value {
+    font-family: var(--loto-font-display);
+  }
 </style>

@@ -9,7 +9,7 @@
   const revealAll = $derived(lotoStore.superGameState === 'finished')
 </script>
 
-<div class="rounded-xl bg-slate-800 p-4">
+<div class="loto-surface rounded-xl p-4">
   {#if lotoStore.superGameState === 'not_started'}
     <Animation4 />
   {:else}

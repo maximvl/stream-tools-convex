@@ -3,6 +3,111 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto themable styling + «Прямой эфир» skin (11-28)
+
+**Ruling / intent:** user approved the proposed funky direction («that looks
+good, actually») but asked to «first make a theme system so that loto page
+users could switch in real time the styling, so that I can add different
+themes later, extract current style into a theme». The current look had to
+become a theme with no visual regression; the redesign comes after.
+
+**Changes:**
+
+- `src/lib/components/loto/themes.ts` — new theme registry/type. A theme is
+  a flat map of `--loto-*` custom properties plus structured bits CSS can't
+  hold: per-username ticket palettes, confetti colors, optional `BgPattern5`
+  overlay props, optional Google Fonts URL. `classic` reproduces the old
+  look token-for-token and is the default; `broadcast` is the approved
+  paper/ink/red/amber/cobalt skin. Adding a theme = one object.
+- `src/lib/stores/lotoTheme.svelte.ts` — module-level `$state` active id,
+  persisted in `localStorage` (`convex-app:loto-theme`), cross-tab storage
+  listener, `applyLotoTheme()` writes/cleans tokens on `<html>` (portaled
+  dialogs and fixed layers need them) and sets `data-loto-theme`. Only
+  `--loto-*` names are touched, so other pages are unaffected.
+- `src/lib/components/loto/loto-theme.css` — semantic classes (`.loto-panel`,
+  `.loto-action`, `.loto-start`, `.loto-roll`, `.loto-info`, `.loto-timer-*`,
+  `.loto-ball`, `.loto-banner-*`, `.loto-theme-switch`, `.loto-dialog`,
+  `.loto-surface`) consuming the tokens. Broadcast-only structural tweaks
+  (hard offset shadows, sharp radii, paper ticket texture) live under
+  `[data-loto-theme='broadcast']`.
+- `src/lib/components/loto/LotoThemeSwitcher.svelte` — select in the fixed
+  left rail, switches live; renders only when >1 theme exists.
+- `src/routes/loto/+page.svelte` — applies the theme immediately (avoids a
+  first-frame flash) + reactive effect, conditional font `<link>`, themed
+  `BgPattern5` props, `.loto-app` wrapper, switcher, and every hardcoded
+  color/action class replaced with tokens. No game logic touched.
+- `LotoTicket.svelte` — palette now comes from the active theme (hash modulo
+  palette length); matched/last/winning cells use ticket tokens; platform
+  name colours are overridden to ink on broadcast paper. Removed the dead
+  commented palette blocks.
+- `LotoLogo.svelte`, `LotoWinnerBanner.svelte`, `SlotDigit.svelte`,
+  `PlatformTicketCounts.svelte`, `LotoWinners.svelte`, `TicketPanel.svelte`,
+  `LotoSettingsDialog.svelte`, `supergame/{SuperGame,SuperGameBox,RewardItem}`
+  — colors/gradients/confetti moved to tokens; markup unchanged. The logo
+  badge can swap the 🎱 for a theme mark (`7` in broadcast) via tokens.
+- `docs/loto.md` — new “Theming” section: registry, persistence, adding a
+  theme.
+
+**Consequences:**
+
+- Users switch themes instantly from the left rail; choice survives reloads
+  and syncs across tabs. Default is `classic`, so existing users see the old
+  design until they switch.
+- `broadcast` is a **skin only**: palette, typography (Oswald + IBM Plex
+  Mono, loaded from Google Fonts only while selected), paper tickets, winner
+  card. The proposal's layout (marquee scoreboard, ticker, control-desk rail)
+  is not implemented yet.
+- Theme tokens live on `<html>` only while the loto page is mounted and are
+  removed on navigation. The global shell (Nav, non-loto dialogs) stays
+  app-wide and unthemed on purpose.
+- No backend/schema change.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings (after every edit round).
+- `pnpm build` → passes; static adapter wrote `build/`.
+- Prettier `--check` clean on every touched source file and `docs/loto.md`.
+- Headless Chromium against `pnpm dev` (dummy `VITE_CONVEX_URL` needed in
+  this worktree, no `.env.local`): screenshots of `/loto` in both themes;
+  live switch via the select verified `data-loto-theme`, all tokens,
+  `localStorage`, and zero console errors; tickets/balls/winner banner
+  checked in both themes via a temporary `/loto-preview` route (deleted).
+- No automated tests exist; nothing was run against a live backend.
+
+**Pending:**
+
+- Implement the full «Прямой эфир» layout as a theme/layout variant.
+- Optionally theme the shared Nav per page if the global shell should follow.
+- Deploy the frontend.
+
+## Loto redesign proposal «Прямой эфир» (11-28)
+
+**Ruling / intent:** user asked to «propose a new funky, interesting design
+for loto page, something different from standard ai material». Delivered one
+direction as an interactive HTML mockup with three states (registration /
+draw / winner); no implementation until the user picks a direction.
+
+**Changes:** none in the repo — proposal only. Concept: TV-lottery broadcast
+meets print shop. Warm-black studio, cream paper, signal red + amber +
+cobalt, Oswald / IBM Plex Mono / Golos Text; marquee scoreboard with bulbs,
+left «control desk» rail, perforated ticket stubs, rubber-stamp winner,
+scrolling ticker. Deliberately no purple gradients, glass/blur or emoji.
+Mockup lives in the chat scratch dir, not versioned.
+
+**Consequences:** loto page code untouched, nothing deployed. If approved,
+the work would touch `src/routes/loto/+page.svelte`,
+`src/lib/components/loto/LotoTicket.svelte`, `LotoLogo.svelte`,
+`SlotDigit.svelte` and add scoped fonts/palette (not the global shadcn
+tokens used by other pages).
+
+**Verification:** mockup rendered in headless Chromium at 1300px wide for all
+three states; tickets, ticker and responsive breakpoints checked, no
+viewport-height sizing. No repo checks run because no repo files changed.
+
+**Pending:** superseded by the theme-system entry above — direction approved,
+`classic` + `broadcast` skins shipped; the full broadcast layout is still to
+be implemented.
+
 ## Agent handoff rules (11-28)
 
 **Ruling / intent:** user asked to create an agent markdown with handoff

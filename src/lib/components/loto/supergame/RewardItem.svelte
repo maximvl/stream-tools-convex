@@ -28,9 +28,7 @@
 </script>
 
 {#if reward.kind === 'empty'}
-  <div
-    class={cn('flex items-center justify-center text-muted-foreground', className, 'text-base!')}
-  >
+  <div class={cn('loto-muted flex items-center justify-center', className, 'text-base!')}>
     {emptyPlaceholder}
   </div>
 {:else if vkRole}

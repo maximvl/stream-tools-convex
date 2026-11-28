@@ -28,9 +28,9 @@
   {#key lotoStore.winner}
     {#if lotoStore.superGameState === 'not_started'}
       <div
-        class="rounded-xl border border-primary/20 bg-card px-6 py-3 shadow-lg ring-1 ring-primary/5"
+        class="loto-surface rounded-xl border border-primary/20 px-6 py-3 shadow-lg ring-1 ring-primary/5"
       >
-        <p class="text-base font-medium text-primary">
+        <p class="loto-accent text-base font-medium">
           для участия в супер-игре пиши в чат {lotoStore.config.value.super_game_guesses_amount} чисел
           <br />шанс победы: {Math.round(lotoStore.superGameWinChance * 100)}%
         </p>
@@ -38,7 +38,7 @@
     {:else}
       <div class="flex flex-col gap-4">
         <div
-          class="flex items-center justify-center gap-2 text-center text-4xl font-black tracking-wide text-white"
+          class="flex items-center justify-center gap-2 text-center text-4xl font-black tracking-wide"
         >
           <div>Супер-игра с</div>
           <div class="flex items-center gap-1">
@@ -49,11 +49,9 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-4 rounded-2xl border border-white/10 bg-card p-5">
+        <div class="loto-surface flex flex-col gap-4 rounded-2xl border border-white/10 p-5">
           <!-- SCORE -->
-          <div
-            class="flex items-center justify-center gap-2 text-center text-2xl font-bold text-white"
-          >
+          <div class="flex items-center justify-center gap-2 text-center text-2xl font-bold">
             <span class="opacity-80">Очки</span>
 
             <div
@@ -82,7 +80,7 @@
 
               <div
                 class={cn(
-                  'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-white/10 font-mono text-lg  text-white transition-all duration-500',
+                  'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-white/10 font-mono text-lg transition-all duration-500',
                   status === 'hidden' && 'bg-white/5',
                   status === 'score' && 'bg-green-500/30',
                   status === 'empty' && 'bg-yellow-500/30',

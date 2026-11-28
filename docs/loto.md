@@ -69,3 +69,25 @@ with `win_matches_amount` (default 3) sequential matches wins.
 - **Bans** — 7-day ban on `server/channel/display_name` (case-insensitive);
   banned users' tickets are filtered locally and rejected server-side;
   rows evicted hourly by cron.
+
+## Theming
+
+The page is skinnable at runtime without touching component markup:
+
+- `src/lib/components/loto/themes.ts` — theme registry. Each theme is a set of
+  namespaced CSS custom properties (`--loto-*`), a ticket palette list
+  (picked per username hash), confetti colors, optional `BgPattern5` overlay
+  settings and an optional Google Fonts URL.
+- `src/lib/stores/lotoTheme.svelte.ts` — active theme (`$state`), persisted in
+  `localStorage` under `convex-app:loto-theme`, synced across tabs. The page
+  applies tokens to `<html>` while mounted so portaled dialogs and fixed
+  layers inherit them; cleanup removes exactly the tokens it set. The
+  `--loto-` prefix keeps other pages unaffected.
+- `src/lib/components/loto/loto-theme.css` — semantic classes
+  (`.loto-panel`, `.loto-action`, `.loto-ball`, `.loto-ticket` …) that consume
+  the tokens. Components never hardcode theme colors.
+- `LotoThemeSwitcher.svelte` — select in the fixed left rail, switches live.
+
+To add a theme, append an entry to `LOTO_THEMES` and fill every token plus
+ticket palettes; the switcher and persistence pick it up automatically.
+`classic` reproduces the pre-theme look and is the default.
