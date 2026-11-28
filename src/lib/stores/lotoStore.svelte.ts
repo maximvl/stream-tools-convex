@@ -185,12 +185,13 @@ export class LotoStore {
   }
 
   // Set by the page (has Convex client + session): backend delete call.
-  // Store still removes locally first for instant UI feedback.
-  ticketRemover: ((ticketId: string) => void) | null = null
+  // Store still removes locally first for instant UI feedback. The source is
+  // passed so the page can keep unowned-channel tickets frontend-only.
+  ticketRemover: ((ticketId: string, ticket: LotoTicket) => void) | null = null
 
   // Set by the page: backend ban call (creates a 7-day ban row for
   // display_name + stream channel and deletes the ticket).
-  banSaver: ((ticketId: string) => void) | null = null
+  banSaver: ((ticketId: string, ticket: LotoTicket) => void) | null = null
 
   // Ban list for the active channels, loaded by the page when a game
   // starts (frontend query of backend loto_bans). Keyed case-insensitively
@@ -214,14 +215,13 @@ export class LotoStore {
   }
 
   // Set by the page: persists a frontend-created ticket to the backend game.
-  // Fire-and-forget cold backup for refresh restores; the live list never
-  // re-syncs, so no confirmation comes back.
+  // The page filters by source-channel ownership; unowned tickets remain
+  // local-only. Successful responses are reconciled immediately.
   ticketSaver: ((draft: LotoTicketDraft) => void) | null = null
 
   // Inserts a backend-created ticket (e.g. the streamer-ticket mutation
-  // response) directly into the live list: with no live re-sync, the
-  // mutation response is the only way the row appears locally. Replaces
-  // any same-owner row, like the echo reconciliation did.
+  // response or a confirmed chat-ticket save) directly into the live list.
+  // Replaces the same-owner/type row and clears its temporary pending id.
   upsertConfirmedTicket(t: LotoTicket) {
     for (const o of this.remoteTickets) {
       if (o.owner_id === t.owner_id && o.type === t.type && o.id !== t.id) {
@@ -417,14 +417,14 @@ export class LotoStore {
 
     $effect(() => {
       // Report derived winner changes to the backend exactly once per id.
-      // Skipped while tickets haven't loaded yet: on reload the derived
-      // winner is briefly null and must not clear a stored backend winner.
-      // Also skipped for optimistic rows created live (temp ids have no
-      // backend counterpart — saves are fire-and-forget with no live
-      // re-sync); restored rows already carry real backend ids.
+      // A null result on initial load must not clear a stored backend winner:
+      // only report null after this tab previously reported a winner.
       if (this.remoteTickets.length === 0) return
-      const winnerId = this.winner?.id ?? null
+      const winner = this.winner
+      const winnerId = winner?.id ?? null
       if (winnerId !== null && this.pendingTicketIds.has(winnerId)) return
+      if (winner && !this.isChannelAuthed(winner.source.server, winner.source.channel)) return
+      if (winnerId === null && this.lastReportedWinnerId == null) return
       if (winnerId !== this.lastReportedWinnerId) {
         this.lastReportedWinnerId = winnerId
         untrack(() => {
@@ -861,15 +861,16 @@ export class LotoStore {
 
   deleteTicket = (ticketId: LotoTicketId) => {
     const key = ticketId as string
+    const ticket = this.remoteTickets.find((t) => t.id === ticketId)
     const wasPending = this.pendingTicketIds.has(key)
     this.openedChats.delete(ticketId)
     this.pendingTicketIds.delete(key)
     this.remoteTickets = this.remoteTickets.filter((t) => t.id !== ticketId)
-    // Only restored rows (whose local id already is the backend id) exist
-    // on the backend under a known id — optimistic rows are fire-and-forget
-    // saves with no id mapping, so there is nothing addressable to delete.
+    // Only persisted rows (whose local id already is the backend id) exist
+    // on the backend under a known id. Pending rows are either local-only or
+    // still awaiting their mutation response.
     const persistedId = !wasPending ? key : null
-    if (persistedId) this.ticketRemover?.(persistedId)
+    if (persistedId && ticket) this.ticketRemover?.(persistedId, ticket)
     // Deleting the reported winner clears the backend field.
     if (persistedId !== null && persistedId === this.lastReportedWinnerId) {
       this.lastReportedWinnerId = null
@@ -889,7 +890,7 @@ export class LotoStore {
     this.pendingTicketIds.delete(key)
     this.remoteTickets = this.remoteTickets.filter((t) => t.id !== ticketId)
     const persistedId = !wasPending ? key : null
-    if (persistedId) this.banSaver?.(persistedId)
+    if (persistedId && ticket) this.banSaver?.(persistedId, ticket)
     // Banning the reported winner clears the backend field.
     if (persistedId !== null && persistedId === this.lastReportedWinnerId) {
       this.lastReportedWinnerId = null

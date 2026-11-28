@@ -3,11 +3,25 @@ import { v } from 'convex/values'
 import type { Id } from './_generated/dataModel'
 import { streamerOwnerId, toFrontendTicket, type FrontendTicket } from './lotoLib'
 import { isBanned } from './lotoBans'
-import { compareChannelPriority } from './authLib'
+import {
+  authChannelsForSession,
+  canonicalStreamChannel,
+  compareChannelPriority,
+  requireSessionId,
+  sessionOwnsStreamChannel,
+} from './authLib'
 import { parseIdentity } from './userIdentity'
 
 const DEFAULT_TICKET_SIZE = 8
 const DEFAULT_MAX_NUMBER = 99
+
+type MissingTicketReason = 'no_channels' | 'source_not_in_game' | 'unowned_source'
+type TicketMutationResult =
+  { persisted: true; ticket: FrontendTicket } | { persisted: false; reason: MissingTicketReason }
+
+function canonicalChannels(channels: string[]): string[] {
+  return [...new Set(channels.map(canonicalStreamChannel))]
+}
 
 // ---- Pure ticket-number helpers (ported from lotoStore.svelte.ts) ----
 
@@ -37,10 +51,22 @@ export const createGame = mutation({
     channels: v.array(v.string()),
   },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
+    const channels = canonicalChannels(args.channels)
+    if (channels.length === 0) throw new Error('A backend game needs at least one channel')
+
+    // Backend games are only for authorized owners, but the game may include
+    // channels this session does not own. Those channels stay frontend-only.
+    const owned = await authChannelsForSession(ctx, session_id)
+    const ownedSet = new Set(owned.map((channel) => channel.stream_channel))
+    if (!channels.some((channel) => ownedSet.has(channel))) {
+      throw new Error('No owned channel in this game')
+    }
+
     const now = Date.now()
     const game_id = await ctx.db.insert('loto_games', {
-      owner_session_id: args.session_id,
-      channels: args.channels,
+      owner_session_id: session_id,
+      channels,
       created_at: now,
       drawn_numbers: [],
       tickets_amount: 0,
@@ -72,11 +98,13 @@ export const gamesForSession = query({
 export const setChannels = mutation({
   args: { game_id: v.id('loto_games'), session_id: v.string(), channels: v.array(v.string()) },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
-    await ctx.db.patch(args.game_id, { channels: args.channels })
-    return { game_id: args.game_id, channels: args.channels }
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
+    const channels = canonicalChannels(args.channels)
+    await ctx.db.patch(args.game_id, { channels })
+    return { game_id: args.game_id, channels }
   },
 })
 
@@ -96,10 +124,15 @@ export const list = query({
 export const removeTicket = mutation({
   args: { ticket_id: v.id('loto_tickets'), session_id: v.string() },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const ticket = await ctx.db.get(args.ticket_id)
     if (!ticket) throw new Error('Ticket not found')
     const game = await ctx.db.get(ticket.game_id)
-    if (!game || game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (!game || game.owner_session_id !== session_id) throw new Error('Not the game owner')
+    const source = canonicalStreamChannel(`${ticket.source_server}/${ticket.source_channel}`)
+    if (!(await sessionOwnsStreamChannel(ctx, session_id, source))) {
+      throw new Error('Not the owner of the ticket source channel')
+    }
     await ctx.db.delete(args.ticket_id)
     return { deleted: args.ticket_id }
   },
@@ -116,11 +149,13 @@ export const addStreamerTicket = mutation({
     ticket_size: v.optional(v.number()),
     max_number: v.optional(v.number()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<TicketMutationResult> => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
     if (game.winner_ticket_id !== undefined) throw new Error('Game already has a winner')
+    if (game.channels.length === 0) return { persisted: false, reason: 'no_channels' }
 
     const parsed = game.channels.flatMap((c) => {
       try {
@@ -134,6 +169,10 @@ export const addStreamerTicket = mutation({
     parsed.sort(compareChannelPriority)
     const main = parsed[0] as { platform: string; user_slug: string }
     const channel = main.user_slug.toLowerCase()
+    const source = canonicalStreamChannel(`${main.platform}/${channel}`)
+    if (!(await sessionOwnsStreamChannel(ctx, session_id, source))) {
+      return { persisted: false, reason: 'unowned_source' }
+    }
 
     const ticketSize = args.ticket_size ?? DEFAULT_TICKET_SIZE
     const maxNumber = args.max_number ?? DEFAULT_MAX_NUMBER
@@ -183,7 +222,7 @@ export const addStreamerTicket = mutation({
     }
     const row = await ctx.db.get(id)
     if (!row) throw new Error('Ticket not found')
-    return { ticket: toFrontendTicket(row) }
+    return { persisted: true, ticket: toFrontendTicket(row) }
   },
 })
 
@@ -202,11 +241,23 @@ export const addTicket = mutation({
     source_channel: v.string(),
     created_at: v.number(),
   },
-  handler: async (ctx, args): Promise<{ ticket: FrontendTicket }> => {
+  handler: async (ctx, args): Promise<TicketMutationResult> => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
     if (game.winner_ticket_id !== undefined) throw new Error('Game already has a winner')
+    if (game.channels.length === 0) return { persisted: false, reason: 'no_channels' }
+
+    const source = canonicalStreamChannel(`${args.source_server}/${args.source_channel}`)
+    const gameChannels = new Set(game.channels.map(canonicalStreamChannel))
+    if (!gameChannels.has(source)) {
+      return { persisted: false, reason: 'source_not_in_game' }
+    }
+    if (!(await sessionOwnsStreamChannel(ctx, session_id, source))) {
+      return { persisted: false, reason: 'unowned_source' }
+    }
+
     if (args.owner_id.length === 0) throw new Error('Invalid owner_id')
     if (args.owner_name.length === 0) throw new Error('Invalid owner_name')
     if (args.value.length === 0 || args.value.length > 99) throw new Error('Invalid value')
@@ -264,7 +315,7 @@ export const addTicket = mutation({
     }
     const row = await ctx.db.get(id)
     if (!row) throw new Error('Ticket not found')
-    return { ticket: toFrontendTicket(row) }
+    return { persisted: true, ticket: toFrontendTicket(row) }
   },
 })
 
@@ -291,9 +342,17 @@ export const getGame = query({
 export const pushDrawnNumber = mutation({
   args: { game_id: v.id('loto_games'), session_id: v.string(), number: v.string() },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
+    if (game.channels.length === 0) {
+      return {
+        ignored: true as const,
+        reason: 'no_channels' as const,
+        drawn_numbers: game.drawn_numbers,
+      }
+    }
     if (game.winner_ticket_id !== undefined)
       return { ignored: true as const, drawn_numbers: game.drawn_numbers }
     if (!/^\d{2}$/.test(args.number)) throw new Error('Invalid number')
@@ -316,12 +375,25 @@ export const setWinner = mutation({
     ticket_id: v.optional(v.id('loto_tickets')),
   },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
+    if (game.channels.length === 0) {
+      return {
+        ignored: true as const,
+        reason: 'no_channels' as const,
+        winner_ticket_id: game.winner_ticket_id,
+        finished_at: game.finished_at,
+      }
+    }
     if (args.ticket_id !== undefined) {
       const ticket = await ctx.db.get(args.ticket_id)
       if (!ticket || ticket.game_id !== args.game_id) throw new Error('Ticket not found in game')
+      const source = canonicalStreamChannel(`${ticket.source_server}/${ticket.source_channel}`)
+      if (!(await sessionOwnsStreamChannel(ctx, session_id, source))) {
+        throw new Error('Not the owner of the winning ticket source channel')
+      }
       const finished_at = game.finished_at ?? Date.now()
       await ctx.db.patch(args.game_id, { winner_ticket_id: args.ticket_id, finished_at })
       return { winner_ticket_id: args.ticket_id, finished_at }
@@ -337,9 +409,17 @@ export const setWinner = mutation({
 export const markFinished = mutation({
   args: { game_id: v.id('loto_games'), session_id: v.string() },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const game = await ctx.db.get(args.game_id)
     if (!game) throw new Error('Game not found')
-    if (game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (game.owner_session_id !== session_id) throw new Error('Not the game owner')
+    if (game.channels.length === 0) {
+      return {
+        ignored: true as const,
+        reason: 'no_channels' as const,
+        finished_at: game.finished_at,
+      }
+    }
     const finished_at = game.finished_at ?? Date.now()
     if (game.finished_at === undefined) {
       await ctx.db.patch(args.game_id, { finished_at })

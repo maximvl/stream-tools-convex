@@ -134,8 +134,9 @@ export default defineSchema({
     expires_at: v.number(),
   }).index('by_lookup', ['tournament_id', 'viewer_session_id']),
 
-  // Loto instances. One game spans multiple stream channels; ownership is
-  // the browser session (which links to all channels via user_auth).
+  // Loto instances. One game spans multiple stream channels and is controlled
+  // by owner_session_id. The game may include unowned channels; per-source
+  // tickets, bans, and history require the session to own that channel.
   // game_id is the instance id: ticket queries filter by it so a new game
   // never shows old tickets.
   loto_games: defineTable({

@@ -2,6 +2,7 @@ import { mutation, query } from './_generated/server'
 import type { MutationCtx, QueryCtx } from './_generated/server'
 import { v } from 'convex/values'
 import { LOTO_BAN_TTL_MS } from './lotoLib'
+import { requireSessionId, sessionOwnsStreamChannel } from './authLib'
 
 export type FrontendBan = {
   display_name: string
@@ -23,14 +24,18 @@ function normalizeChannel(raw: string): string {
 export const banUser = mutation({
   args: { ticket_id: v.id('loto_tickets'), session_id: v.string() },
   handler: async (ctx, args) => {
+    const session_id = requireSessionId(args.session_id)
     const ticket = await ctx.db.get(args.ticket_id)
     if (!ticket) throw new Error('Ticket not found')
     const game = await ctx.db.get(ticket.game_id)
-    if (!game || game.owner_session_id !== args.session_id) throw new Error('Not the game owner')
+    if (!game || game.owner_session_id !== session_id) throw new Error('Not the game owner')
 
     const source_server = ticket.source_server
     const source_channel = ticket.source_channel
     const stream_channel = `${source_server}/${source_channel}`
+    if (!(await sessionOwnsStreamChannel(ctx, session_id, stream_channel))) {
+      throw new Error('Not the owner of the ticket source channel')
+    }
     const channel_lower = normalizeChannel(stream_channel)
     const display_name = ticket.owner_name
     const display_name_lower = display_name.toLowerCase()
@@ -50,7 +55,7 @@ export const banUser = mutation({
         source_channel,
         created_at: now,
         expires_at: now + LOTO_BAN_TTL_MS,
-        banned_by_session: args.session_id,
+        banned_by_session: session_id,
       })
     } else {
       await ctx.db.insert('loto_bans', {
@@ -62,7 +67,7 @@ export const banUser = mutation({
         source_channel,
         created_at: now,
         expires_at: now + LOTO_BAN_TTL_MS,
-        banned_by_session: args.session_id,
+        banned_by_session: session_id,
       })
     }
     await ctx.db.delete(args.ticket_id)

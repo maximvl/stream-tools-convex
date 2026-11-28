@@ -3,11 +3,9 @@
   // Mounted conditionally (only when a gameId exists) because this
   // convex-svelte version has no 'skip' support in useQuery.
   //
-  // The backend is a cold backup, not a live source of truth: tickets are
-  // persisted on creation (ticketSaver) so a page refresh can restore them,
-  // but the live list is applied only once — the first payload per game —
-  // and later updates are ignored. This keeps the local grid stable while
-  // playing: no echo overwrites, no reorder replays on every backend write.
+  // The backend is authoritative for persisted tickets. Every payload is
+  // applied; the store keeps unowned/pending local tickets on top so a new
+  // ticket is never lost while its save is in flight.
   import { useQuery } from 'convex-svelte'
   import { untrack } from 'svelte'
   import { api } from '../../../../convex/_generated/api.js'
@@ -22,10 +20,6 @@
     game_id: gameId as Id<'loto_games'>,
   }))
 
-  // Game id whose initial payload was already applied. A new gameId means
-  // a fresh first load (refresh restore or fresh attach) and syncs once.
-  let syncedFor: string | null = null
-
   $effect(() => {
     // Settle (data or error) ends the loading state; on error the UI
     // simply shows the empty state instead of spinning forever.
@@ -36,8 +30,9 @@
     }
     const data = tickets.data?.tickets
     if (data === undefined) return
-    if (syncedFor === gameId) return
-    syncedFor = gameId
+    // Every backend snapshot is authoritative for persisted tickets. The
+    // store keeps unowned/pending local tickets on top, so live updates from
+    // another tab reconcile without overwriting frontend-only rows.
     untrack(() => {
       lotoStore.setRemoteTickets(data as LotoTicket[])
     })

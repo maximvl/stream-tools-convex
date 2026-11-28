@@ -75,19 +75,26 @@
   if (gameIdStore.value && getSessionId()) {
     lotoStore.setGameId(gameIdStore.value)
   }
-  lotoStore.ticketRemover = (ticketId: string) => {
-    if (!backendEnabled) return
+  lotoStore.ticketRemover = (ticketId, ticket) => {
+    if (!backendEnabled || !isOwnerFor(ticket)) return
     removeLotoTicket(convex, ticketId as Id<'loto_tickets'>).catch((e) => console.error(e))
   }
-  lotoStore.banSaver = (ticketId: string) => {
-    if (!backendEnabled) return
+  lotoStore.banSaver = (ticketId, ticket) => {
+    if (!backendEnabled || !isOwnerFor(ticket)) return
     banLotoUser(convex, ticketId as Id<'loto_tickets'>).catch((e) => console.error(e))
   }
   lotoStore.ticketSaver = (draft) => {
-    if (!lotoStore.gameId || !backendEnabled) return
-    addLotoTicket(convex, lotoStore.gameId as Id<'loto_games'>, draft).catch((e) =>
-      console.error(e),
-    )
+    const gameId = lotoStore.gameId
+    if (!gameId || !backendEnabled) return
+    if (!isChannelOwned(draft.source_server, draft.source_channel)) return
+    addLotoTicket(convex, gameId as Id<'loto_games'>, draft)
+      .then((result) => {
+        // Ignore a response that belongs to a game replaced while in flight.
+        if (result.persisted && lotoStore.gameId === gameId) {
+          lotoStore.upsertConfirmedTicket(result.ticket as unknown as LotoTicketData)
+        }
+      })
+      .catch((e) => console.error(e))
   }
   lotoStore.drawPusher = (number: string) => {
     if (!lotoStore.gameId || !backendEnabled) return
@@ -107,13 +114,17 @@
   // Stream channels for the game, from connected chats (lowercased match backend).
   const gameChannels = $derived(store.connectedConnections.map((c) => c.toLowerCase() as ConnKey))
 
-  // Owner-only gate for the streamer-ticket button: this session must have
-  // proved ownership of every active channel (fail closed while auth state
-  // is still loading — missing entries count as not authed).
-  const isChannelOwner = $derived(
-    store.connectedConnections.length > 0 &&
-      store.connectedConnections.every((c) => authStore.connectionInfo[c]?.authenticated ?? false),
-  )
+  // True when this browser session proved ownership of the channel. Matches
+  // the backend helper; unowned channels remain usable in frontend-only mode.
+  function isChannelOwned(server: string, channel: string): boolean {
+    const want = `${server}/${channel}`.toLowerCase()
+    const key = store.connectedConnections.find((c) => c.toLowerCase() === want)
+    return key ? (authStore.connectionInfo[key]?.authenticated ?? false) : false
+  }
+
+  // Streamer-ticket generation is available when there is any channel to
+  // generate it for. The backend decides whether that channel is persistable.
+  const canGenerateStreamerTicket = $derived(gameChannels.length > 0)
 
   // Reactive session id: AuthChannel mints it asynchronously after mount,
   // so a plain getSessionId() read would miss it.
@@ -141,7 +152,10 @@
   const backendEnabled = $derived(
     !!sessionId &&
       gameChannels.length > 0 &&
-      gameChannels.some((c) => authStore.connectionInfo[c]?.authenticated ?? false),
+      gameChannels.some((c) => {
+        const [server, channel] = c.split('/')
+        return !!server && !!channel && isChannelOwned(server, channel)
+      }),
   )
 
   // Size params for the generated streamer ticket (chat tickets carry their
@@ -160,7 +174,8 @@
 
   // Channels already synced to the backend game — avoids re-sending on
   // every auth flicker (setChannels is idempotent, this just saves noise).
-  let lastSyncedChannels = ''
+  // Null means "not synced yet", which matters for a legitimate empty list.
+  let lastSyncedChannels: string | null = null
 
   // Pushes locally-collected progress (pure frontend mode) into a freshly
   // created backend game when auth arrives mid-game. Draws go sequentially
@@ -168,7 +183,11 @@
   // gameId is published, so the subscriptions mount onto converged state.
   async function flushLocalProgress(gameId: Id<'loto_games'>) {
     const draws = [...lotoStore.drawnNumbers]
-    const tickets = [...lotoStore.remoteTickets]
+    // Only owned-source tickets are persistable. Unowned tickets remain
+    // local-only for the lifetime of this round.
+    const tickets = lotoStore.remoteTickets.filter((t) =>
+      isChannelOwned(t.source.server, t.source.channel),
+    )
     for (const n of draws) {
       try {
         await pushDrawnNumber(convex, gameId, n)
@@ -192,9 +211,13 @@
   }
 
   async function ensureGame() {
-    if (!backendEnabled) return
+    if (!sessionId) return
     if (ensuringGame) return
+
     if (lotoStore.gameId) {
+      // A backend game can exist with zero channels (idle). Channel changes
+      // are allowed regardless of ownership; the server authorizes the game
+      // owner and per-source writes separately.
       const key = gameChannels.join(',')
       if (key === lastSyncedChannels) return
       try {
@@ -205,6 +228,11 @@
       }
       return
     }
+
+    // No backend game yet: only create one when this session owns at least
+    // one of the connected channels. Otherwise Loto stays frontend-only.
+    if (!backendEnabled) return
+
     ensuringGame = true
     try {
       // Re-check: a concurrent path may have set the game while awaiting.
@@ -219,7 +247,7 @@
         }
         gameIdStore.value = res.game_id as string
         lotoStore.setGameId(res.game_id as string)
-        lastSyncedChannels = [...gameChannels].join(',')
+        lastSyncedChannels = gameChannels.join(',')
       }
     } catch (e) {
       console.error(e)
@@ -232,10 +260,9 @@
     // Track everything that can flip backend availability: session minting
     // is async, and auth arrives per-channel after the chat proof.
     void sessionId
+    void lotoStore.gameId
     void gameChannels.length
-    for (const c of gameChannels) {
-      void (authStore.connectionInfo[c]?.authenticated ?? false)
-    }
+    void backendEnabled
     untrack(() => {
       void ensureGame()
     })
@@ -251,6 +278,7 @@
       console.warn('[loto] stored game is gone — clearing binding')
       gameIdStore.value = null
       lotoStore.setGameId(null)
+      lastSyncedChannels = null
     })
   })
 
@@ -263,6 +291,7 @@
   // channel-less and ensureGame syncs channels in when they connect.
   // Reuses newBackendGame for the reset + LocalStore write.
   $effect(() => {
+    if (gameChannels.length === 0) return
     if (!lotoStore.gameLoaded || !lotoStore.ticketsLoaded) return
     const createdAt = lotoStore.gameCreatedAt
     if (createdAt === null || Date.now() - createdAt <= LOTO_GAME_STALE_AFTER_MS) return
@@ -292,6 +321,7 @@
     const winner = lotoStore.winner
     untrack(() => {
       if (!winner || !lotoStore.gameId || !backendEnabled) return
+      if (!isOwnerFor(winner)) return
       markGameFinished(convex, lotoStore.gameId as Id<'loto_games'>).catch((e) => console.error(e))
     })
   })
@@ -302,6 +332,7 @@
   // carry a winner but no timestamp and rotate as well. Shares the single
   // rotation attempt per game id with the stale-game rotation above.
   $effect(() => {
+    if (gameChannels.length === 0) return
     if (!lotoStore.gameLoaded || !backendEnabled) return
     const gameId = lotoStore.gameId
     if (!gameId || rotationAttemptedFor === gameId) return
@@ -327,6 +358,9 @@
   // to a fresh game via flush. Shares the single rotation attempt per game.
   $effect(() => {
     if (!lotoStore.gameLoaded || !lotoStore.ticketsLoaded) return
+    // With a session and no channels, the backend game is intentionally
+    // idle. Keep it until a channel is added again.
+    if (sessionId && gameChannels.length === 0) return
     if (backendEnabled) return
     if (ensuringGame) return
     const gameId = lotoStore.gameId
@@ -347,7 +381,7 @@
       gameIdStore.value = null
       lotoStore.setGameId(null)
       lotoStore.newGame()
-      lastSyncedChannels = ''
+      lastSyncedChannels = null
     })
   })
 
@@ -367,23 +401,28 @@
   async function newBackendGame(opts?: { preservePending?: boolean }) {
     if (ensuringGame) return
     if (!backendEnabled) {
+      // A backend game with no channels is intentionally idle. Wait for a
+      // channel to return instead of dropping the binding/resetting locally.
+      if (sessionId && lotoStore.gameId && gameChannels.length === 0) return
       gameIdStore.value = null
       lotoStore.setGameId(null)
       lotoStore.newGame()
-      lastSyncedChannels = ''
+      lastSyncedChannels = null
       return
     }
     ensuringGame = true
     try {
       const res = await createLotoGame(convex, [...gameChannels])
       if (opts?.preservePending) {
-        const drafts = lotoStore.pendingTicketDrafts()
+        const drafts = lotoStore
+          .pendingTicketDrafts()
+          .filter((d) => isChannelOwned(d.source_server, d.source_channel))
         await Promise.allSettled(drafts.map((d) => addLotoTicket(convex, res.game_id, d)))
       }
       gameIdStore.value = res.game_id as string
       lotoStore.setGameId(res.game_id as string)
       lotoStore.newGame()
-      lastSyncedChannels = [...gameChannels].join(',')
+      lastSyncedChannels = gameChannels.join(',')
     } catch (e) {
       console.error(e)
       // A failed create must not consume the single rotation attempt:
@@ -398,9 +437,7 @@
   // Per-ticket owner gate for the ban button: this session must have proved
   // ownership of the ticket's own source channel (fail closed).
   function isOwnerFor(ticket: { source: { server: string; channel: string } }): boolean {
-    const want = `${ticket.source.server}/${ticket.source.channel}`.toLowerCase()
-    const key = store.connectedConnections.find((c) => c.toLowerCase() === want)
-    return key ? (authStore.connectionInfo[key]?.authenticated ?? false) : false
+    return isChannelOwned(ticket.source.server, ticket.source.channel)
   }
 
   // Main channel pick mirroring the backend platform priority
@@ -443,16 +480,27 @@
       }
       return
     }
+    const gameId = lotoStore.gameId
     addingStreamer = true
     try {
-      // No live re-sync: insert the mutation response directly, otherwise
-      // the generated ticket would never appear locally.
-      const { ticket } = await addStreamerTicket(
-        convex,
-        lotoStore.gameId as Id<'loto_games'>,
-        pollParams(),
-      )
-      lotoStore.upsertConfirmedTicket(ticket as unknown as LotoTicketData)
+      // Insert the mutation response immediately; the live subscription will
+      // keep it reconciled afterwards.
+      const result = await addStreamerTicket(convex, gameId as Id<'loto_games'>, pollParams())
+      if (result.persisted) {
+        if (lotoStore.gameId === gameId) {
+          lotoStore.upsertConfirmedTicket(result.ticket as unknown as LotoTicketData)
+        }
+      } else {
+        // The main channel is not owned by this session: generate the same
+        // ticket locally and keep it out of backend history/ban operations.
+        const pick = pickMainChannel(gameChannels)
+        if (pick) {
+          lotoStore.addLocalStreamerTicket(
+            pick.server as 'twitch' | 'kick' | 'vkvideo' | 'wtv',
+            pick.channel,
+          )
+        }
+      }
     } catch (e) {
       console.error(e)
     } finally {
@@ -460,10 +508,9 @@
     }
   }
 
-  // Tickets are created in the frontend from its chat polling and saved via
-  // ticketSaver (cold backup for refresh restores); the ticket subscription
-  // below applies only the first payload per game and ignores later live
-  // updates. Draws still sync live (source of truth for all tabs).
+  // Tickets are created in the frontend from its chat polling. Owned-source
+  // tickets are persisted via ticketSaver and reconciled from every backend
+  // snapshot; unowned-source tickets stay local-only. Draws sync live too.
 
   $effect(() => {
     untrack(() => {
@@ -616,7 +663,7 @@
     </div>
 
     <div class="absolute top-30 right-20 w-fit">
-      {#if lotoStore.streamerTickets.length === 0 && (isChannelOwner || (!lotoStore.gameId && gameChannels.length > 0))}
+      {#if lotoStore.streamerTickets.length === 0 && canGenerateStreamerTicket}
         <Button
           class="rounded-xl border border-cyan-800 bg-cyan-950 px-4 py-2 text-base font-medium text-cyan-200 transition-colors hover:bg-cyan-900 disabled:opacity-50"
           onclick={() => addStreamer()}
@@ -805,7 +852,7 @@
               </button>
             </div>
             {#if lotoStore.openedChats.has(ticket.id)}
-              <TicketPanel {ticket} canBan={backendEnabled ? isOwnerFor(ticket) : true} />
+              <TicketPanel {ticket} canBan={true} />
             {/if}
           </div>
         {/each}

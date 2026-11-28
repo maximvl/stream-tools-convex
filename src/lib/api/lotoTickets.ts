@@ -38,6 +38,13 @@ export async function setLotoChannels(
   })
 }
 
+export type LotoTicketMutationResult =
+  | { persisted: true; ticket: StreamerTicket }
+  | {
+      persisted: false
+      reason: 'no_channels' | 'source_not_in_game' | 'unowned_source'
+    }
+
 export async function removeLotoTicket(
   client: ConvexClient,
   ticket_id: LotoTicketId,
@@ -64,7 +71,7 @@ export async function pushDrawnNumber(
   client: ConvexClient,
   game_id: LotoGameId,
   number: string,
-): Promise<{ ignored: boolean; drawn_numbers: string[] }> {
+): Promise<{ ignored: boolean; reason?: 'no_channels'; drawn_numbers: string[] }> {
   return await client.mutation(api.loto.pushDrawnNumber, {
     game_id,
     session_id: requireSession(),
@@ -76,7 +83,12 @@ export async function setLotoWinner(
   client: ConvexClient,
   game_id: LotoGameId,
   ticket_id: LotoTicketId | null,
-): Promise<{ winner_ticket_id?: LotoTicketId; finished_at?: number }> {
+): Promise<{
+  winner_ticket_id?: LotoTicketId
+  finished_at?: number
+  ignored?: boolean
+  reason?: 'no_channels'
+}> {
   return await client.mutation(api.loto.setWinner, {
     game_id,
     session_id: requireSession(),
@@ -89,7 +101,7 @@ export async function setLotoWinner(
 export async function markGameFinished(
   client: ConvexClient,
   game_id: LotoGameId,
-): Promise<{ finished_at: number }> {
+): Promise<{ finished_at?: number; ignored?: boolean; reason?: 'no_channels' }> {
   return await client.mutation(api.loto.markFinished, {
     game_id,
     session_id: requireSession(),
@@ -102,7 +114,7 @@ export async function addLotoTicket(
   client: ConvexClient,
   game_id: LotoGameId,
   draft: LotoTicketDraft,
-): Promise<{ ticket: StreamerTicket }> {
+): Promise<LotoTicketMutationResult> {
   return await client.mutation(api.loto.addTicket, {
     game_id,
     session_id: requireSession(),
@@ -135,7 +147,7 @@ export async function addStreamerTicket(
   client: ConvexClient,
   game_id: LotoGameId,
   opts?: { ticket_size?: number; max_number?: number },
-): Promise<{ ticket: StreamerTicket }> {
+): Promise<LotoTicketMutationResult> {
   return await client.mutation(api.loto.addStreamerTicket, {
     game_id,
     session_id: requireSession(),

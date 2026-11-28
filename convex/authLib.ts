@@ -46,6 +46,17 @@ export type AuthChannel = {
   updated_at: number
 }
 
+export function requireSessionId(session_id: string): string {
+  const value = session_id.trim()
+  if (value.length === 0) throw new Error('Missing session')
+  return value
+}
+
+export function canonicalStreamChannel(stream_channel: string): string {
+  const { platform, user_slug } = parseIdentity(stream_channel)
+  return streamChannelFor(platform, user_slug)
+}
+
 // All stream channels authenticated under one browser-wide session,
 // sorted by platform priority. Sessions are lookup keys only — identity
 // lives in user_auth rows.
@@ -73,6 +84,20 @@ export async function authChannelsForSession(
         : [],
     )
     .sort(compareChannelPriority)
+}
+
+// True when the session has a direct auth row for this exact channel.
+// Callers that persist channel-scoped data (Loto tickets, bans, history)
+// must use this instead of trusting game ownership alone.
+export async function sessionOwnsStreamChannel(
+  ctx: MutationCtx,
+  session_id: string,
+  stream_channel: string,
+): Promise<boolean> {
+  const session = requireSessionId(session_id)
+  const target = canonicalStreamChannel(stream_channel)
+  const channels = await authChannelsForSession(ctx, session)
+  return channels.some((channel) => channel.stream_channel === target)
 }
 
 // The single representative channel for a session: first by platform
