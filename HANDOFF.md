@@ -3,6 +3,48 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto theme follow-up: rail triggers (11-28)
+
+> Applied directly on `main` in `3650fa0`.
+
+**Ruling / intent:** after the theme merge the user reported «chat
+connections is still using old style» and «settings button has some weird bg
+thing becoming visible in extended view», then scoped the fix: «for chat
+connections only update the trigger style, no need to do the whole modals».
+
+**Changes:**
+
+- `src/lib/components/connections/ConnectionDialog.svelte` — optional
+  `triggerClass` prop (default `bg-card2`, so other pages are unchanged);
+  applied to the trigger wrapper. Dialog contents untouched by request.
+- `src/routes/loto/+page.svelte` — passes
+  `triggerClass="loto-connection-trigger"`; removed the `.loto-panel`
+  wrapper around `<LotoSettingsDialog />` (it produced a second panel
+  surface behind the button).
+- `LotoSettingsDialog.svelte` — trigger is now
+  `loto-panel loto-panel--flat`, one surface, no offset panel shadow.
+- `loto-theme.css` — `.loto-connection-trigger` themes only the inner
+  trigger button with panel tokens; new `.loto-panel--flat` modifier.
+
+**Consequences:**
+
+- The connection trigger follows both themes and matches the rail panels;
+  opening it still shows the app-wide dialog (deliberately unthemed).
+- Settings is a single flat secondary button next to «Новая игра»; the
+  doubled background/shadow is gone. AuthDialog trigger still uses the
+  app-wide primary style (not in scope).
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings.
+- `pnpm build` → passes.
+- Prettier clean. Headless Chromium screenshots of the rail in `classic` and
+  `broadcast`, plus the settings dialog open in `broadcast`: triggers match,
+  no stray background, labels read on the themed dialog.
+- No automated tests exist.
+
+**Pending:** deploy the frontend.
+
 ## Loto themable styling + «Прямой эфир» skin (11-28)
 
 > Branch `maximvl/design`, merged into `main` in `b5d1a95` (theme system
