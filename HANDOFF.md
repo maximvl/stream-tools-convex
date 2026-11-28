@@ -3,6 +3,41 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto action button consistency (11-28)
+
+> Applied directly on `main` in `f0de291`.
+
+**Ruling / intent:** user noticed the timer and «Новая игра» buttons share
+one button style while «Настройки» and «Получить билет стримера» do not:
+«timer buttons and new game use the same button type: rounding and hover,
+but settings and get streamer ticket buttons don't do that, apply styles to
+them too (color is fine)».
+
+**Changes:**
+
+- `src/routes/loto/+page.svelte` — left-rail «Новая игра» radius
+  `rounded-lg` → `rounded-xl` (matches the timer keys); streamer ticket
+  button gains `shadow-lg transition-all hover:scale-105 active:scale-95`.
+- `LotoSettingsDialog.svelte` — trigger gets `rounded-xl` plus the same
+  hover/active scale transition.
+- Colors and typography untouched by request; settings stays
+  `loto-panel--flat` so the earlier doubled-surface/shadow problem does not
+  return.
+
+**Consequences:** all four actions now share the same rounding and
+hover/press motion; the streamer button keeps its cyan info palette, settings
+keeps the flat panel palette next to the primary red button.
+
+**Verification:**
+
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- Headless Chromium screenshot of the broadcast rail confirms matching
+  radii/row alignment; hover motion is the same Tailwind utility pair already
+  used by the timer/new-game buttons.
+- No automated tests exist.
+
+**Pending:** deploy the frontend.
+
 ## Loto theme follow-up: rail triggers (11-28)
 
 > Applied directly on `main` in `3650fa0`.
