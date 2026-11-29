@@ -198,10 +198,7 @@
 
 .loto-theme-switch {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  display: block;
   border: 1px solid var(--loto-panel-border);
   border-radius: 0.5rem;
   background: var(--loto-panel-bg);
@@ -211,7 +208,6 @@
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
-  cursor: pointer;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
@@ -224,6 +220,25 @@
 
 .loto-theme-switch:focus-within {
   border-color: var(--loto-accent-soft);
+}
+
+.loto-theme-switch-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.loto-theme-switch-trigger:focus-visible {
+  outline: none;
 }
 
 .loto-theme-switch-label {
@@ -246,25 +261,97 @@
   color: var(--loto-muted);
   font-size: 0.75rem;
   line-height: 1;
+  transition: transform 0.15s ease;
 }
 
-/* Transparent native select stretched over the whole row: one big target,
-   while the OS still renders the theme list/keyboard handling. */
-.loto-theme-switch select {
+.loto-theme-switch-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.loto-theme-options {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 60;
   margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
+  padding: 4px;
+  max-height: 60vh;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--loto-panel-bg);
+  border: 1px solid var(--loto-panel-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.55);
 }
 
-/* ---------- connection trigger ---------- */
+.loto-theme-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--loto-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.loto-theme-option:hover,
+.loto-theme-option:focus-visible {
+  background: color-mix(in srgb, var(--loto-text) 10%, transparent);
+  outline: none;
+}
+
+.loto-theme-option[aria-selected='true'] {
+  color: var(--loto-accent);
+}
+
+.loto-theme-option-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loto-theme-option-check {
+  flex: none;
+  color: var(--loto-accent);
+}
+
+.loto-theme-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--loto-panel-border);
+  border-radius: 4px;
+}
+
+[data-loto-theme='arcade'] .loto-theme-options,
+[data-loto-theme='blueprint'] .loto-theme-options {
+  border-radius: 2px;
+}
+
+[data-loto-theme='coquette'] .loto-theme-options {
+  border-radius: 18px;
+}
+
+[data-loto-theme='anime'] .loto-theme-options {
+  border-radius: 14px;
+}
+
+[data-loto-theme='broadcast'] .loto-theme-options {
+  border-radius: 6px;
+}
+
+/* ---------- connection trigger ---------- */ /* ---------- connection trigger ---------- */
 
 /* The page skins only the trigger; the dialog keeps the app-wide styling. */
 .loto-connection-trigger {
