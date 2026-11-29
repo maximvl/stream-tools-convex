@@ -5,8 +5,8 @@
 
 ## Loto «Аниме» theme (11-29)
 
-> Applied on `main` in `9bd6298`; background lightened in `d95eabd`; not
-> pushed yet.
+> Applied on `main` in `9bd6298`; background lightened in `d95eabd`; full
+> viewport wash in `679b76a`; not pushed yet.
 
 **Ruling / intent:** after the arcade work the user asked to «come up with
 one more theme idea», then redirected it: «make a new theme in anime style».
@@ -25,9 +25,12 @@ committed, so this is the fourth shipped theme.
   on panels/scoreboard, rounded sticker surfaces, Rubik 700 button labels,
   ink player names on cream tickets.
 - Follow-up on request («the background in anime theme is shadowed too
-  much»): BgPattern overlay `0.6` → `0.28`; the `.loto-app` sunset gradient
-  alphas dropped to `52/46/42%`, so the emoji collage reads through the
-  wash.
+  much»): BgPattern overlay `0.6` → `0.28`; the sunset gradient alphas
+  dropped to `52/46/42%`, so the emoji collage reads through the wash.
+- Follow-up («doesn't go on full page: it skips some part on top»): the
+  sunset gradient + speed lines moved from `.loto-app` to the fixed
+  BgPattern5 `overlay`, so the wash starts at the viewport edge and covers
+  the nav/logo strip too.
 - `ChangelogDialog.svelte` — 1.46 (2026-11-29): «В лото добавлена тема
   «Аниме»».
 
@@ -41,7 +44,7 @@ changed.
 - Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
   (three tickets, digits, balls, winner card) in anime; preview deleted.
 - Background follow-up screenshot: emoji pattern clearly visible under the
-  purple/sunset wash instead of being mostly blacked out.
+  purple/sunset wash, with no untinted band at the top of the page.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
