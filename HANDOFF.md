@@ -3,6 +3,37 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto super game contrast in light theme (11-29)
+
+> Applied on `main` in `b073e99`; not pushed yet.
+
+**Ruling / intent:** user reported «in koketka theme the super game field is
+all white, its not possible to see cells, numbers, anything».
+
+**Changes:**
+
+- `SuperGameBox.svelte` — `.cell` now uses `--loto-inset-bg` /
+  `--loto-panel-border`; `.cell-text` uses `--loto-text`; highlight uses
+  `--loto-accent` instead of hardcoded translucent white/yellow. Cells and
+  numbers are visible on cream (coquette) and still contrast on dark themes.
+- `SuperGame.svelte` — guess circles get `loto-super-guess` and a hidden
+  modifier; panel borders use the theme border token.
+- `loto-theme.css` — `.loto-super-guess` border + `.loto-super-guess--hidden`
+  background from theme tokens.
+
+**Consequences:** the super game board is readable in every theme; status
+colours (green/yellow/red guesses) remain as before, only the base cells and
+hidden guesses are themed.
+
+**Verification:**
+
+- Temporary `/loto-preview` with a populated super game board in coquette:
+  burgundy numbers/cells visible on cream; preview deleted.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** push/deploy on request.
+
 ## Loto theme dropdown styling (11-29)
 
 > Applied on `main` in `111658a`; not pushed yet.
