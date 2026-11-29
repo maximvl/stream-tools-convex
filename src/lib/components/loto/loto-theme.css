@@ -377,6 +377,12 @@
   border-radius: 0;
 }
 
+/* Press Start 2P sits 1px high in a 64px row and looks small at 36px. */
+[data-loto-theme='arcade'] .loto-slot-digit-value {
+  font-size: 2.5rem;
+  transform: translateY(1px);
+}
+
 [data-loto-theme='arcade'] .loto-winner-name {
   color: var(--loto-winner-fg) !important;
   background: transparent !important;
