@@ -83,6 +83,13 @@
 
   .loto-logo-badge::after {
     content: var(--loto-logo-badge-mark);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transform: translateY(var(--loto-logo-badge-mark-shift, 0px));
   }
 
   .loto-logo-emoji {

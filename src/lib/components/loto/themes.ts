@@ -761,6 +761,7 @@ const coquette: LotoTheme = {
     '--loto-logo-badge-shadow': '0 6px 14px -6px rgb(122 31 61 / 55%)',
     '--loto-logo-badge-radius': '9999px',
     '--loto-logo-badge-mark': '"7"',
+    '--loto-logo-badge-mark-shift': '-7px',
     '--loto-logo-emoji-display': 'none',
     '--loto-logo-title-tracking': '-0.01em',
     '--loto-logo-font-style': 'normal',
