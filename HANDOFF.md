@@ -77,7 +77,8 @@ real channel (owned, unowned, and auth-late cases).
 
 ## Loto «Кокетка» theme (11-29)
 
-> Applied on `main` in `e86f9a5`; not pushed yet.
+> Applied on `main` in `e86f9a5`; logo centering follow-up `35f2a72`; not
+> pushed yet.
 
 **Ruling / intent:** user asked to «create one more theme in girly style».
 Delivered as a sixth theme with a light cream/blush palette instead of
@@ -92,6 +93,10 @@ another dark skin.
 - `loto-theme.css` — coquette structure: dotted cream panels with 20px
   radii and soft shadows, 2px rose borders, pill action buttons, circular
   balls/ticket cells, burgundy player names on cream tickets.
+- `LotoLogo.svelte` — the badge mark (`::after`) is absolutely centered
+  with `line-height: 1` and a per-theme optical shift token. Coquette sets
+  `--loto-logo-badge-mark-shift: -7px` because Playfair's `7` sat ~7px low
+  inside the circle; other themes measure within ±2.5px.
 - `ChangelogDialog.svelte` — 1.46 now lists «Аниме», «Чертёж» и «Кокетка».
 
 **Consequences:** six themes in the switcher: «Неон», «Прямой эфир»,
@@ -103,6 +108,9 @@ the blush wash.
 
 - Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
   (three tickets, digits, balls, winner card) in coquette; preview deleted.
+- Badge centering measured from screenshots: coquette glyph centre now
+  matches the badge centre exactly (y 72 vs 72); anime/blueprint/arcade/
+  broadcast sit within ±2.5px.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
