@@ -159,7 +159,9 @@ export default defineSchema({
     // stay visible as stats. Optional: games created before this field
     // existed read as 0.
     tickets_amount: v.optional(v.number()),
-  }).index('by_session', ['owner_session_id']),
+  })
+    .index('by_session', ['owner_session_id'])
+    .index('by_created', ['created_at']),
 
   // Temporary tickets for the active game. Evicted by cron after 24h.
   loto_tickets: defineTable({

@@ -63,6 +63,9 @@ with `win_matches_amount` (default 3) sequential matches wins.
 5. **Winner reporting** — the frontend derives the winner and reports it
    (`setWinner`; `markFinished` stamps `finished_at` for local temp-id rows
    that `setWinner` can't accept). Ticket creation stops while a winner is set.
+6. **Cleanup** — abandoned empty games (no draws, no tickets, no winner)
+   can be removed manually with `maintenance.evictEmptyLotoGames` (defaults:
+   older than 1h, batches of 500; pass `olderThanMs: 0` to clear everything).
 
 ## Supergame, winners, bans
 

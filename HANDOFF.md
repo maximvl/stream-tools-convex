@@ -19,7 +19,7 @@ and the rest were manual resets while a recent game was active. Clusters like
 3 creates in 6 seconds point at repeated New Game presses / multiple tabs
 (no cross-tab coordination). Backend `createGame` only inserts and has three
 client callers: initial `ensureGame`, dead-game rotation, and the manual
-"Новая игра" button. No maintenance cron covers game rows.
+"Новая игра" button. No maintenance cleanup covered game rows.
 
 **Changes:**
 
@@ -35,6 +35,14 @@ client callers: initial `ensureGame`, dead-game rotation, and the manual
   banner remains for background create failures.
 - `docs/loto.md`, `docs/flows.md`, `docs/decisions.md` — lazy attach,
   drop-only rotation, and no-row-on-new-game documented.
+- `convex/maintenance.ts` — new `evictEmptyLotoGames` internal mutation:
+  deletes games with no draws, no tickets (counter and real rows), no winner,
+  older than 1h. Run manually; batched at 500/run (optional `olderThanMs` /
+  `limit` args) so repeated runs drain a larger backlog.
+- `convex/schema.ts` — `loto_games.by_created` index for the age-bounded
+  cleanup scan.
+- Deliberately **not** scheduled as a cron: the user wants to run it
+  manually.
 - No changelog entry: the user explicitly ruled this internal change is not
   end-user-facing.
 
@@ -48,18 +56,24 @@ client callers: initial `ensureGame`, dead-game rotation, and the manual
   stay local.
 - A ticket that arrives before auth keeps the round local; when
   session/auth arrives, `ensureGame` creates the row and flushes it.
-- Rare orphans remain: a create superseded by a reset before publish, a
-  create timeout that later commits, or a successful create whose ticket
-  flush fails. There is still no delete-game mutation.
-- The existing 94 empty prod rows are not cleaned up by this change.
+- Rare orphans (a create superseded by a reset, a timeout that later
+  commits, or a create whose ticket flush fails) can be removed with the same
+  manual maintenance run.
+- The existing 94 empty prod rows can be removed by running
+  `internal.maintenance.evictEmptyLotoGames` manually after the backend
+  deploy.
 
 **Verification:** `pnpm check` → 0 errors/0 warnings; `pnpm build` → passes;
-Prettier clean. No live backend/browser test, and prod data was not modified.
+backend strict typecheck (`tsc --ignoreConfig --noEmit --strict … convex/*.ts`)
+→ clean; Prettier clean. No live backend/browser test, and prod data was not
+modified.
 
-**Pending:** changes are uncommitted on `main` on top of `99bc7de`; deploy the
-frontend (no backend/schema change); optionally add a cleanup cron/dedupe for
-legacy empty rows; exercise first-ticket attach on a real channel (owned,
-unowned, and auth-late cases).
+**Pending:** frontend/lazy-attach change is committed and pushed in
+`629cef4`. The cleanup changes are uncommitted on `main` on top of `629cef4`;
+deploy the backend with `pnpm convex:deploy` (new schema index, no cron), then
+run `internal.maintenance.evictEmptyLotoGames` manually with
+`{"olderThanMs":0}` to clear the backlog. Exercise first-ticket attach on a
+real channel (owned, unowned, and auth-late cases).
 
 ## Restore «Чертёж» theme (11-29)
 
