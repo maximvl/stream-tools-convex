@@ -5,6 +5,9 @@
 
 ## Loto «Аниме» theme (11-29)
 
+> Applied on `main` in `9bd6298`; background lightened in `d95eabd`; not
+> pushed yet.
+
 **Ruling / intent:** after the arcade work the user asked to «come up with
 one more theme idea», then redirected it: «make a new theme in anime style».
 The unfinished blueprint direction was replaced before it was ever
@@ -21,6 +24,10 @@ committed, so this is the fourth shipped theme.
   lines on `.loto-app`, 2px ink borders, hard 4–6px shadows, halftone dots
   on panels/scoreboard, rounded sticker surfaces, Rubik 700 button labels,
   ink player names on cream tickets.
+- Follow-up on request («the background in anime theme is shadowed too
+  much»): BgPattern overlay `0.6` → `0.28`; the `.loto-app` sunset gradient
+  alphas dropped to `52/46/42%`, so the emoji collage reads through the
+  wash.
 - `ChangelogDialog.svelte` — 1.46 (2026-11-29): «В лото добавлена тема
   «Аниме»».
 
@@ -33,6 +40,8 @@ changed.
 
 - Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
   (three tickets, digits, balls, winner card) in anime; preview deleted.
+- Background follow-up screenshot: emoji pattern clearly visible under the
+  purple/sunset wash instead of being mostly blacked out.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
