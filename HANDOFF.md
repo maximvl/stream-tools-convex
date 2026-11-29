@@ -3,6 +3,41 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto «Аниме» theme (11-29)
+
+**Ruling / intent:** after the arcade work the user asked to «come up with
+one more theme idea», then redirected it: «make a new theme in anime style».
+The unfinished blueprint direction was replaced before it was ever
+committed, so this is the fourth shipped theme.
+
+**Changes:**
+
+- `themes.ts` — `anime`/«Аниме»: `Rubik Mono One` display + `Rubik` body,
+  translucent sunset gradient over the emoji collage, speed lines, hot
+  pink/cyan/yellow/lavender palette, cream sticker tickets with ink text,
+  pink `7` sun logo badge, cream winner card. Google Fonts load only while
+  active.
+- `loto-theme.css` — anime structure: sunset gradient + diagonal speed
+  lines on `.loto-app`, 2px ink borders, hard 4–6px shadows, halftone dots
+  on panels/scoreboard, rounded sticker surfaces, Rubik 700 button labels,
+  ink player names on cream tickets.
+- `ChangelogDialog.svelte` — 1.46 (2026-11-29): «В лото добавлена тема
+  «Аниме»».
+
+**Consequences:** the switcher lists «Неон», «Прямой эфир», «Аркада»,
+«Аниме»; default stays «Неон». The anime gradient brightens the lower page
+but panels are opaque, so text contrast is unaffected. No game logic
+changed.
+
+**Verification:**
+
+- Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
+  (three tickets, digits, balls, winner card) in anime; preview deleted.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** review of the direction; push/deploy on request.
+
 ## Loto «Аркада» theme (11-29)
 
 > Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
