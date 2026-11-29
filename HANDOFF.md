@@ -75,6 +75,39 @@ run `internal.maintenance.evictEmptyLotoGames` manually with
 `{"olderThanMs":0}` to clear the backlog. Exercise first-ticket attach on a
 real channel (owned, unowned, and auth-late cases).
 
+## Loto «Кокетка» theme (11-29)
+
+> Applied on `main` in `e86f9a5`; not pushed yet.
+
+**Ruling / intent:** user asked to «create one more theme in girly style».
+Delivered as a sixth theme with a light cream/blush palette instead of
+another dark skin.
+
+**Changes:**
+
+- `themes.ts` — `coquette`/«Кокетка»: `Playfair Display` headings + `Nunito`
+  UI, cream/blush panels, burgundy ink, rose and gold accents, pearl-circle
+  number cells, pill buttons, circular `7` logo badge; full-viewport blush
+  gradient lives in the fixed BgPattern5 overlay.
+- `loto-theme.css` — coquette structure: dotted cream panels with 20px
+  radii and soft shadows, 2px rose borders, pill action buttons, circular
+  balls/ticket cells, burgundy player names on cream tickets.
+- `ChangelogDialog.svelte` — 1.46 now lists «Аниме», «Чертёж» и «Кокетка».
+
+**Consequences:** six themes in the switcher: «Неон», «Прямой эфир»,
+«Аркада», «Чертёж», «Аниме», «Кокетка»; default stays «Неон». The light
+theme is readable because panels are opaque; the emoji collage shows through
+the blush wash.
+
+**Verification:**
+
+- Headless Chromium screenshots of `/loto` and a temporary `/loto-preview`
+  (three tickets, digits, balls, winner card) in coquette; preview deleted.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** push/deploy on request.
+
 ## Restore «Чертёж» theme (11-29)
 
 > Applied on `main` in `70ba12d`; not pushed yet.
