@@ -526,7 +526,7 @@ const anime: LotoTheme = {
   confettiColors: ['#ff4d8d', '#ffd23f', '#35e0ff', '#7b5cff', '#fff4e0'],
   background: {
     hoverOpacity: 1,
-    overlay: 'rgba(20, 12, 40, 0.6)',
+    overlay: 'rgba(20, 12, 40, 0.28)',
     backgroundColor: '#1b1440',
   },
 }
