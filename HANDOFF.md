@@ -3,6 +3,38 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto ticket hover + solid start (11-29)
+
+> Applied on `main` in `d8373be`; not pushed yet.
+
+**Ruling / intent:** user asked: «for the ticket buttons: ban and remove make
+them also have styles of hover as other buttons» and «for the start loto
+button remove transparency when game has no tickets yet».
+
+**Changes:**
+
+- `TicketPanel.svelte` — «Бан» and «Удалить билет» get
+  `transition-all hover:scale-105 active:scale-95`, matching the timer/new-
+  game/roll buttons.
+- `loto/+page.svelte` — removed the explicit `disabled:opacity-30` from the
+  start button.
+- `loto-theme.css` — `.loto-start:disabled` shares the roll rule: opacity 1
+  and a grayscale/brightness dim, so it stays solid but visibly inactive in
+  every theme.
+
+**Consequences:** chat actions now have the same hover/press feedback as
+other loto actions; «Начать» remains readable while waiting for the first
+ticket instead of turning transparent.
+
+**Verification:**
+
+- Headless screenshot: coquette start button is solid burgundy while
+  disabled (no tickets).
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** push/deploy on request.
+
 ## Loto lazy backend game creation (11-29)
 
 **Ruling / intent:** production had many `loto_games` rows with no draws and
