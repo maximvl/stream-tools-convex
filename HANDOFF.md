@@ -3,6 +3,64 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto lazy backend game creation (11-29)
+
+**Ruling / intent:** production had many `loto_games` rows with no draws and
+no tickets. The user ruled: «it actually makes sense to create game when
+first ticket comes in» — stop minting rows on page open/reset/rotation and
+create the backend game lazily on the first persistable ticket. Also ruled
+that this is **not** a user-facing changelog item: «remove changelog, this is
+not for the end user details». No changelog entry was kept.
+
+**Investigation:** prod `loto_games` at the time: 418 rows, 94 (22.5%)
+empty. ~49 followed a finished/stale game (auto-rotation), ~28 were replaced
+by a used game within 10 minutes (often seconds), ~9 had no previous game,
+and the rest were manual resets while a recent game was active. Clusters like
+3 creates in 6 seconds point at repeated New Game presses / multiple tabs
+(no cross-tab coordination). Backend `createGame` only inserts and has three
+client callers: initial `ensureGame`, dead-game rotation, and the manual
+"Новая игра" button. No maintenance cron covers game rows.
+
+**Changes:**
+
+- `src/routes/loto/+page.svelte` — manual `startNewGame()` now only detaches
+  and resets locally; no row is minted. `ensureGame()` creates a game only
+  when `hasPersistableTicket()` (an owned-source ticket) is true, then
+  flushes local draws/owned tickets and publishes. `ticketSaver` and
+  `drawPusher` call `ensureGame()` when no `gameId` exists. Dead-game
+  rotation (`rotateToNewGame`) normally drops the binding and resets
+  locally; it creates a row only when pending owned offline drafts must be
+  flushed. `syncLateProgress` re-pushes draws/tickets added during the attach
+  window (idempotent). Removed the `newGamePending` busy state; the error
+  banner remains for background create failures.
+- `docs/loto.md`, `docs/flows.md`, `docs/decisions.md` — lazy attach,
+  drop-only rotation, and no-row-on-new-game documented.
+- No changelog entry: the user explicitly ruled this internal change is not
+  end-user-facing.
+
+**Consequences:**
+
+- Opening `/loto`, pressing New Game, or auto-rotating a dead game no longer
+  creates an empty row. A row exists only once there is a ticket from an
+  owned channel to persist.
+- Mixed-channel behavior is unchanged: unowned-source tickets stay
+  local-only; if only unowned tickets exist, no row is created and draws
+  stay local.
+- A ticket that arrives before auth keeps the round local; when
+  session/auth arrives, `ensureGame` creates the row and flushes it.
+- Rare orphans remain: a create superseded by a reset before publish, a
+  create timeout that later commits, or a successful create whose ticket
+  flush fails. There is still no delete-game mutation.
+- The existing 94 empty prod rows are not cleaned up by this change.
+
+**Verification:** `pnpm check` → 0 errors/0 warnings; `pnpm build` → passes;
+Prettier clean. No live backend/browser test, and prod data was not modified.
+
+**Pending:** changes are uncommitted on `main` on top of `99bc7de`; deploy the
+frontend (no backend/schema change); optionally add a cleanup cron/dedupe for
+legacy empty rows; exercise first-ticket attach on a real channel (owned,
+unowned, and auth-late cases).
+
 ## Restore «Чертёж» theme (11-29)
 
 > Applied on `main` in `70ba12d`; not pushed yet.
@@ -109,7 +167,7 @@ arcade theme instead of keeping it.
   uppercase instead of `Handjet` (the pixel face was illegible at 14px);
   Handjet stays on the logo/scoreboard/winner title.
 - `SlotDigit.svelte` — digits read `var(--loto-font-digit,
-  var(--loto-font-display))`; arcade sets `--loto-font-digit` to
+var(--loto-font-display))`; arcade sets `--loto-font-digit` to
   `Press Start 2P` (Silkscreen's `4` looked broken), while other themes keep
   their display font. Arcade slot cells are square too.
 - `loto-theme.css` — `.loto-roll:disabled` keeps `opacity: 1` and dims with
@@ -758,8 +816,7 @@ some of its channels.
 - Update docs to match the new behaviour: `docs/decisions.md` ADR 1
   ("first subscription payload only"), `docs/loto.md` State & sync, and the
   ownership sentence in `docs/chat-and-auth.md`.
-- Tick/close audit items 1, 3, 4 in `TODO.md` and note what remains of item
-  2. `TODO.md` is currently untracked.
+- Tick/close audit items 1, 3, 4 in `TODO.md` and note what remains of item 2. `TODO.md` is currently untracked.
 - Add regression tests for unauthorized create/write/ban/winner and two-tab
   ticket reconciliation (audit item 1 asks for them explicitly).
 - Decide whether `setChannels` should also require ownership of added

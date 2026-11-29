@@ -30,11 +30,13 @@ instead of duplicating. Pre-scheme rows age out via the 24h eviction.
 
 ## 5. Auto-rotation over manual cleanup
 
-Stale (20h + empty board) and long-finished (10 min) loto games rotate to a
-fresh row automatically, sharing one attempt per game id; failures re-arm.
-Rationale: streamers open the page and expect today's game, never
-yesterday's rolls. Same rules apply degraded: without backend the dead
-binding is dropped locally. Live games with tickets are never touched.
+Stale (20h + empty board) and long-finished (10 min) loto games are dropped
+automatically: the binding is cleared and the round resets locally, sharing
+one attempt per game id; failures re-arm. The replacement row is created
+lazily by the first owned-source ticket of the new round (or immediately when
+pending offline registrations must be flushed). Rationale: streamers open the
+page and expect today's game, never yesterday's rolls, without accumulating
+empty game rows. Live games with tickets are never touched.
 
 ## 6. Never brick the UI on sync
 

@@ -32,6 +32,9 @@ with `win_matches_amount` (default 3) sequential matches wins.
   the live list is frontend-owned, backend is a cold backup for refresh
   restores), `LotoGameSync` (draws sync live — source of truth for all tabs),
   `LotoBansSync`.
+- A backend game row is only created when the first owned-source ticket is
+  persisted. Opening the page, resetting, or auto-rotating a dead game
+  without a persistable ticket leaves `gameId` null and creates no row.
 - While `gameId` is set but subscriptions haven't settled, the page shows
   "Загрузка игры…". A 10s watchdog (`LOTO_SYNC_TIMEOUT_MS`) unblocks into
   local mode with an offline banner; a settled-`null` game drops the zombie
@@ -39,20 +42,24 @@ with `win_matches_amount` (default 3) sequential matches wins.
 
 ## Game lifecycle (backend games)
 
-1. **Attach** — `ensureGame()`: with an authed session it creates a
-   `loto_games` row (flushing locally collected draws/tickets first so
-   mid-game auth doesn't lose progress); otherwise the game stays
-   page-local. Subsequent channel changes only `setChannels`.
+1. **Attach (lazy)** — `ensureGame()` does not mint a row on page open.
+   The first owned-source ticket (chat, points, streamer) creates the
+   `loto_games` row and flushes all local draws/tickets into it first;
+   without an authed session or an owned source the round stays page-local.
+   Subsequent channel changes only `setChannels`.
 2. **Resume** — the game id is kept in `LocalStore('loto-game-id')` and
-   restored on load when a session exists.
+   restored on load when a session exists. Opening/resetting a page with no
+   persistable ticket creates no row.
 3. **Stale rotation** — a loaded game older than `LOTO_GAME_STALE_AFTER_MS`
-   (20h, both sides) **and** with an empty board auto-rotates to a fresh
-   game. Live games with tickets never rotate. Without backend, a dead
-   binding is dropped locally instead.
+   (20h, both sides) **and** with an empty board is dropped: the binding is
+   cleared and the round resets locally. The replacement row is created
+   lazily by the next owned ticket. Live games with tickets never rotate.
 4. **Finished rotation** — a game finished (`finished_at`) more than
    `FINISHED_GAME_ROTATE_AFTER_MS` (10 min) ago, or carrying a winner from
-   before `finished_at` existed, auto-rotates ("autostart after timeout").
-   One attempt per game id; a failed create re-arms for retry.
+   before `finished_at` existed, is dropped the same way ("autostart after
+   timeout"). Pending offline registrations are the exception: they create
+   and flush into a fresh row so they are not lost. One attempt per game id;
+   a failed create re-arms for retry.
 5. **Winner reporting** — the frontend derives the winner and reports it
    (`setWinner`; `markFinished` stamps `finished_at` for local temp-id rows
    that `setWinner` can't accept). Ticket creation stops while a winner is set.

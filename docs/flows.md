@@ -9,10 +9,12 @@
    "Загрузка игры…" clears. Watchdog (10s) or "Продолжить без загрузки"
    unblocks if they stall; settled-`null` drops a zombie binding.
 3. `ensureGame()` reacts to session/channels/auth: game bound → only
-   `setChannels`; unbound → create (flushing local draws/tickets first).
+   `setChannels`; unbound → no create until an owned-source ticket exists
+   (then flush local draws/tickets into the new row).
 4. Dead restored games auto-leave: stale-old-and-empty or finished-long-ago
-   → backend rotation when authed, local drop when not. A failed create
-   re-arms for retry.
+   → drop the binding and reset locally; the next owned ticket creates the
+   replacement lazily. Pending offline registrations are flushed into a new
+   row immediately so they are not lost. A failed create re-arms for retry.
 
 ## Loto round
 
@@ -24,10 +26,10 @@ since there is no live re-sync). "Начать" → `playing`; "Ролл" →
 source of truth, echoed to all tabs). Winner derived at
 `win_matches_amount` sequential matches → `winnerReporter`/`markFinished`
 stamp the backend; ticket creation halts. "Новая игра": the board resets
-locally at once, then a fresh backend row is attached in the background
-(8s timeout → local mode + visible error); offline → drop binding + local
-reset (survives re-auth via `ensureGame` flush). Mid-roll resets cancel the
-in-flight roll by generation.
+locally at once; no backend row is created until the first owned-source
+ticket of the new round (then a fresh row is attached in the background,
+8s timeout → local mode + visible error). The next ticket triggers
+`ensureGame`; mid-roll resets cancel the in-flight roll by generation.
 
 ## RPS viewer onboarding
 
