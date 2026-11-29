@@ -3,6 +3,39 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Restore «Чертёж» theme (11-29)
+
+> Applied on `main` in `70ba12d`; not pushed yet.
+
+**Ruling / intent:** user noticed «wait where did chertezh theme gone? it was
+there before». The blueprint direction had been replaced by «Аниме» in the
+uncommitted working tree; it is now restored as a separate fifth theme.
+
+**Changes:**
+
+- `themes.ts` — `blueprint`/«Чертёж» theme object restored (Jura + IBM Plex
+  Mono, blueprint blue, dashed panels, caption line colours) and registry
+  set to `[neon, broadcast, arcade, blueprint, anime]`.
+- `loto-theme.css` — blueprint block restored: millimetre grid on
+  `.loto-app`, dashed panels, transparent scoreboard with inset line, square
+  2px ticket/cell/slot corners, small hard shadows.
+- `ChangelogDialog.svelte` — 1.46 now says «В лото добавлены темы «Аниме»
+  и «Чертёж»».
+
+**Consequences:** the switcher now lists five themes: «Неон», «Прямой
+эфир», «Аркада», «Чертёж», «Аниме». The anime theme is unchanged (gradient
+still lives in the fixed BgPattern overlay).
+
+**Verification:**
+
+- Runtime DOM check: select options are exactly the five names above;
+  blueprint renders with grid/dashed panels.
+- Headless Chromium screenshot of the blueprint rail.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** push/deploy on request.
+
 ## Loto «Аниме» theme (11-29)
 
 > Applied on `main` in `9bd6298`; background lightened in `d95eabd`; full
