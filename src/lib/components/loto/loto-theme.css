@@ -194,6 +194,16 @@
   color: var(--loto-danger-fg);
 }
 
+/* ---------- super game ---------- */
+
+.loto-super-guess {
+  border-color: var(--loto-panel-border);
+}
+
+.loto-super-guess--hidden {
+  background: var(--loto-inset-bg);
+}
+
 /* ---------- theme switcher ---------- */
 
 .loto-theme-switch {

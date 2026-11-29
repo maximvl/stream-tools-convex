@@ -67,12 +67,12 @@
     width: 3rem;
     height: 3rem;
 
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--loto-panel-border);
     border-radius: 0.75rem;
 
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--loto-inset-bg);
 
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--loto-text) 4%, transparent);
   }
 
   :global(.cell-text) {
@@ -84,7 +84,7 @@
     height: 2rem;
 
     font-weight: 700;
-    color: white;
+    color: var(--loto-text);
 
     border-radius: 9999px;
   }
@@ -92,13 +92,15 @@
   :global(.cell-highlight) {
     transform: scale(1.1);
 
-    background: rgba(255, 215, 0, 0.14);
+    border-color: var(--loto-accent);
+    background: color-mix(in srgb, var(--loto-accent) 22%, transparent);
 
-    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--loto-accent) 35%, transparent);
   }
 
   :global(.cell-highlight .cell-text) {
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    color: var(--loto-accent);
+    text-shadow: none;
   }
 
   :global(.cell-highlight::after) {
@@ -108,7 +110,7 @@
     inset: 0;
 
     border-radius: 9999px;
-    background: rgba(255, 215, 0, 0.12);
+    background: color-mix(in srgb, var(--loto-accent) 12%, transparent);
     pointer-events: none;
   }
 </style>

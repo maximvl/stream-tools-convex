@@ -49,7 +49,9 @@
           </div>
         </div>
 
-        <div class="loto-surface flex flex-col gap-4 rounded-2xl border border-white/10 p-5">
+        <div
+          class="loto-surface flex flex-col gap-4 rounded-2xl border border-[var(--loto-panel-border)] p-5"
+        >
           <!-- SCORE -->
           <div class="flex items-center justify-center gap-2 text-center text-2xl font-bold">
             <span class="opacity-80">Очки</span>
@@ -80,8 +82,8 @@
 
               <div
                 class={cn(
-                  'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-white/10 font-mono text-lg transition-all duration-500',
-                  status === 'hidden' && 'bg-white/5',
+                  'loto-super-guess relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border font-mono text-lg transition-all duration-500',
+                  status === 'hidden' && 'loto-super-guess--hidden bg-white/5',
                   status === 'score' && 'bg-green-500/30',
                   status === 'empty' && 'bg-yellow-500/30',
                   status === 'bomb' && 'bg-red-500/50',
