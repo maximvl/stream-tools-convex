@@ -7,8 +7,8 @@
 
 > Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
 > `341c7b6`; button-label follow-up `6d09bdd`; roll/digit follow-up
-> `2678e91`; digit-face fix `28f7ef2`; optical centering `393aa47`);
-> not pushed/deployed yet.
+> `2678e91`; digit-face fix `28f7ef2`; optical centering `393aa47`).
+> Pushed to `origin/main` in `818d5bd`; deployment is separate.
 
 **Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
 of another one», then said: «new theme has a good base, but lets migrate it
@@ -59,7 +59,7 @@ default stays «Неон». The scanline overlay is purely visual
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
-**Pending:** user review of the direction; push/deploy on request.
+**Pending:** deploy the frontend; user review of the direction.
 
 ## Merge chat connections + confirmation into one dialog (11-29)
 
