@@ -3,6 +3,41 @@
 > Newest entry on top. Read before starting any task; add one section per
 > finished piece of work. Never delete old sections.
 
+## Loto theme dropdown styling (11-29)
+
+> Applied on `main` in `111658a`; not pushed yet.
+
+**Ruling / intent:** user asked to «add some styling for the theme selector,
+its using default view on options list». The native `<select>` popup cannot
+be themed, so it was replaced with a custom listbox.
+
+**Changes:**
+
+- `LotoThemeSwitcher.svelte` — trigger button with `aria-haspopup`/
+  `aria-expanded`; custom `role=listbox` menu with per-theme colour swatches,
+  current-theme checkmark and theme descriptions as tooltips. Closes on
+  outside pointerdown or Escape; Escape returns focus to the trigger;
+  selection persists via `lotoTheme.set()`.
+- `loto-theme.css` — styled dropdown panel (theme panel bg/border, shadow,
+  scroll cap) and option rows with hover/focus background and accent
+  selected state. Menu radii follow each theme (square for arcade/blueprint,
+  rounded for anime/coquette, 6px broadcast).
+
+**Consequences:** the options list now matches the active theme instead of
+the OS menu. The whole block is still one click target and keyboard-
+accessible; no native select remains.
+
+**Verification:**
+
+- Headless Chromium screenshot of the open coquette menu: six options with
+  swatches and the selected check.
+- CDP interaction: clicked «Аркада» → theme switched, persisted, menu closed,
+  label updated.
+- `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
+- No automated tests exist.
+
+**Pending:** push/deploy on request.
+
 ## Loto ticket hover + solid start (11-29)
 
 > Applied on `main` in `d8373be`; not pushed yet.
