@@ -7,7 +7,8 @@
 
 > Applied on `main` in `0e6d41c` (the initial «Телетекст» base was
 > `341c7b6`; button-label follow-up `6d09bdd`; roll/digit follow-up
-> `2678e91`; digit-face fix `28f7ef2`); not pushed/deployed yet.
+> `2678e91`; digit-face fix `28f7ef2`; optical centering `393aa47`);
+> not pushed/deployed yet.
 
 **Ruling / intent:** user liked the «Прямой эфир» theme and asked to «think
 of another one», then said: «new theme has a good base, but lets migrate it
@@ -33,7 +34,9 @@ arcade theme instead of keeping it.
   their display font. Arcade slot cells are square too.
 - `loto-theme.css` — `.loto-roll:disabled` keeps `opacity: 1` and dims with
   grayscale/brightness, so a rolling draw doesn't turn the button
-  transparent in any theme.
+  transparent in any theme. Arcade slot digits are 40px and shifted 1px
+  down: Press Start 2P sat ~1px high and looked small at 36px in the
+  64px boxes.
 - `lotoTheme.svelte.ts` — legacy stored `teletext` migrates to `arcade`.
 - `ChangelogDialog.svelte` — 1.45 (2026-11-29) now says «В лото добавлена
   тема «Аркада»».
@@ -50,6 +53,9 @@ default stays «Неон». The scanline overlay is purely visual
   crisp «НОВАЯ ИГРА» / «+1 МИН» / «+30 СЕК» / «НАЧАТЬ».
 - Roll/digit follow-up: preview screenshot shows the disabled roll solid
   grey vs active cyan, and a clear Press Start 2P `4`/`7` in the scoreboard.
+- Centering measured on a 10-digit strip: arcade glyph centres now sit at
+  exactly the box centre (0.0px offset); neon measures +0.5px. Broadcast uses
+  Oswald and was checked visually.
 - `pnpm check` → 0 errors, 0 warnings; `pnpm build` passes; Prettier clean.
 - No automated tests exist.
 
