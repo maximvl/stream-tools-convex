@@ -850,7 +850,7 @@
               <Button
                 class="{countdownTimer.state !== 'active' && lotoStore.ticketsOrdered.length > 0
                   ? 'button-animate'
-                  : ''} loto-start h-auto rounded-xl px-12 py-6 text-xl font-black tracking-tighter uppercase shadow-xl transition-all hover:scale-105 active:scale-95 disabled:opacity-30"
+                  : ''} loto-start h-auto rounded-xl px-12 py-6 text-xl font-black tracking-tighter uppercase shadow-xl transition-all hover:scale-105 active:scale-95"
                 onclick={() => lotoStore.start()}
                 disabled={lotoStore.ticketsOrdered.length === 0}
               >

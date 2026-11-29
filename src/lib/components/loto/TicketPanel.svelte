@@ -54,6 +54,7 @@
           <Button
             variant="secondary"
             size="sm"
+            class="transition-all hover:scale-105 active:scale-95"
             onclick={() => {
               lotoStore.banTicket(ticket.id)
             }}
@@ -71,6 +72,7 @@
         <Button
           variant="destructive"
           size="sm"
+          class="transition-all hover:scale-105 active:scale-95"
           onclick={() => {
             lotoStore.deleteTicket(ticket.id)
           }}

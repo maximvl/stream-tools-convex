@@ -107,7 +107,8 @@
 
 /* A rolling draw disables the button; keep it solid so the board doesn't
    look like the control vanished, just visibly inactive. */
-.loto-roll:disabled {
+.loto-roll:disabled,
+.loto-start:disabled {
   opacity: 1;
   filter: grayscale(0.55) brightness(0.78);
 }
