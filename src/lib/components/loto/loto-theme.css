@@ -518,6 +518,72 @@
   background: transparent !important;
 }
 
+/* ---------- coquette ---------- */
+
+[data-loto-theme='coquette'] .loto-panel,
+[data-loto-theme='coquette'] .loto-dialog {
+  border: 2px solid #e7b3c4;
+  border-radius: 20px;
+  background-image: radial-gradient(circle, rgb(122 31 61 / 6%) 1px, transparent 1.2px);
+  background-size: 8px 8px;
+}
+
+[data-loto-theme='coquette'] .loto-scoreboard {
+  border: 2px solid #e7b3c4;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgb(255 247 242 / 65%);
+  background-image: radial-gradient(circle, rgb(122 31 61 / 6%) 1px, transparent 1.2px);
+  background-size: 8px 8px;
+}
+
+[data-loto-theme='coquette'] .loto-ticket {
+  border-width: 2px;
+  border-radius: 18px;
+  box-shadow: 0 6px 16px -10px rgb(122 31 61 / 50%);
+}
+
+[data-loto-theme='coquette'] .loto-winner-card {
+  border-width: 3px;
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 4px var(--loto-winner-ring),
+    0 10px 24px -12px rgb(122 31 61 / 50%);
+}
+
+[data-loto-theme='coquette'] .loto-action,
+[data-loto-theme='coquette'] .loto-start,
+[data-loto-theme='coquette'] .loto-roll,
+[data-loto-theme='coquette'] .loto-info,
+[data-loto-theme='coquette'] .loto-time-plus,
+[data-loto-theme='coquette'] .loto-time-half {
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgb(122 31 61 / 18%);
+  font-family: var(--loto-font-body);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-loto-theme='coquette'] .loto-theme-switch,
+[data-loto-theme='coquette'] .loto-ball,
+[data-loto-theme='coquette'] .loto-ticket-cell {
+  border-radius: 999px;
+}
+
+[data-loto-theme='coquette'] .loto-slot-digit {
+  border-radius: 18px;
+}
+
+[data-loto-theme='coquette'] .loto-player-name {
+  color: #5a1430 !important;
+  background: transparent !important;
+}
+
+[data-loto-theme='coquette'] .loto-winner-name {
+  color: var(--loto-winner-fg) !important;
+  background: transparent !important;
+}
+
 /* Paper tickets need ink names: platform colors are tuned for dark cards. */
 [data-loto-theme='broadcast'] .loto-player-name {
   color: #17140f !important;

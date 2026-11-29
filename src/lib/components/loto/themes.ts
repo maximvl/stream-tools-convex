@@ -657,7 +657,134 @@ const blueprint: LotoTheme = {
   },
 }
 
-export const LOTO_THEMES: LotoTheme[] = [neon, broadcast, arcade, blueprint, anime]
+const coquette: LotoTheme = {
+  id: 'coquette',
+  name: 'Кокетка',
+  description: 'Нежно-розовая кокетка: крем, рюши, жемчуг и бордовые ленты.',
+  fontHref:
+    'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap',
+  vars: {
+    '--loto-font-body': "'Nunito', ui-sans-serif, sans-serif",
+    '--loto-font-display': "'Playfair Display', 'Nunito', serif",
+    '--loto-font-digit': "'Nunito', ui-sans-serif, sans-serif",
+    '--loto-font-mono': "'Nunito', ui-sans-serif, sans-serif",
+
+    '--loto-text': '#5a1430',
+    '--loto-muted': '#a56b82',
+
+    '--loto-panel-bg': '#fff7f2',
+    '--loto-panel-border': '#e7b3c4',
+    '--loto-panel-shadow': '0 6px 18px -8px rgb(122 31 61 / 35%)',
+    '--loto-inset-bg': '#ffeef4',
+    '--loto-inset-border': '#e7b3c4',
+    '--loto-pill-bg': 'rgb(231 84 128 / 10%)',
+
+    '--loto-accent': '#e75480',
+    '--loto-accent-soft': 'rgb(231 84 128 / 45%)',
+
+    '--loto-action-bg': '#e75480',
+    '--loto-action-hover': '#f06a93',
+    '--loto-action-fg': '#fff7f2',
+    '--loto-start-bg': '#7a1f3d',
+    '--loto-start-hover': '#952a4f',
+    '--loto-start-fg': '#ffe4ec',
+    '--loto-roll-bg': '#d4af37',
+    '--loto-roll-hover': '#e3c04f',
+    '--loto-roll-fg': '#4a1024',
+    '--loto-info-bg': '#c9a7eb',
+    '--loto-info-hover': '#d6baf1',
+    '--loto-info-border': '#e75480',
+    '--loto-info-fg': '#4a1024',
+    '--loto-time-plus-bg': '#e75480',
+    '--loto-time-plus-hover': '#f06a93',
+    '--loto-time-plus-fg': '#fff7f2',
+    '--loto-time-half-bg': '#7a1f3d',
+    '--loto-time-half-hover': '#952a4f',
+    '--loto-time-half-fg': '#ffe4ec',
+
+    '--loto-timer-bg': '#ffeef4',
+    '--loto-timer-border': '#e7b3c4',
+    '--loto-timer-fg': '#7a1f3d',
+    '--loto-timer-danger-bg': '#ffe4e4',
+    '--loto-timer-danger-border': '#b3261e',
+    '--loto-timer-danger-fg': '#b3261e',
+
+    '--loto-ball-bg': '#ffeef4',
+    '--loto-ball-border': '#c98aa3',
+    '--loto-ball-fg': '#7a1f3d',
+    '--loto-ball-match-bg': '#e75480',
+    '--loto-ball-match-border': '#7a1f3d',
+    '--loto-ball-match-fg': '#fff7f2',
+    '--loto-ball-match-shadow': '0 4px 10px -4px rgb(231 84 128 / 55%)',
+
+    '--loto-warning-bg': '#fff3d6',
+    '--loto-warning-border': '#d4af37',
+    '--loto-warning-fg': '#7a5a12',
+    '--loto-danger-bg': '#ffe4e4',
+    '--loto-danger-border': '#b3261e',
+    '--loto-danger-fg': '#b3261e',
+
+    '--loto-ticket-fg': '#5a1430',
+    '--loto-ticket-cell-bg': '#fff7f2',
+    '--loto-ticket-cell-border': '#c98aa3',
+    '--loto-ticket-cell-fg': '#5a1430',
+    '--loto-ticket-match-bg': '#e75480',
+    '--loto-ticket-match-border': '#7a1f3d',
+    '--loto-ticket-match-fg': '#fff7f2',
+    '--loto-ticket-last-bg': '#d4af37',
+    '--loto-ticket-last-border': '#7a1f3d',
+    '--loto-ticket-last-fg': '#4a1024',
+    '--loto-ticket-win-bg': '#7a1f3d',
+    '--loto-ticket-win-border': '#5a1430',
+    '--loto-ticket-win-fg': '#fff7f2',
+    '--loto-badge-bg': '#7a1f3d',
+    '--loto-badge-fg': '#ffe4ec',
+    '--loto-trophy-bg': '#d4af37',
+    '--loto-trophy-border': '#7a1f3d',
+    '--loto-trophy-fg': '#4a1024',
+
+    '--loto-winner-bg': '#fff7f2',
+    '--loto-winner-border': '#e75480',
+    '--loto-winner-ring': 'rgb(212 175 55 / 55%)',
+    '--loto-winner-fg': '#5a1430',
+    '--loto-winner-title': '#e75480',
+    '--loto-winner-emoji-display': 'none',
+
+    '--loto-digit-bg': '#ffeef4',
+    '--loto-digit-border': '#e7b3c4',
+    '--loto-digit-fg': '#7a1f3d',
+
+    '--loto-logo-gradient': 'linear-gradient(90deg, #e75480, #7a1f3d, #d4af37)',
+    '--loto-logo-glow': 'linear-gradient(90deg, #e75480, #d4af37)',
+    '--loto-logo-badge-bg': '#e75480',
+    '--loto-logo-badge-fg': '#fff7f2',
+    '--loto-logo-badge-shadow': '0 6px 14px -6px rgb(122 31 61 / 55%)',
+    '--loto-logo-badge-radius': '9999px',
+    '--loto-logo-badge-mark': '"7"',
+    '--loto-logo-emoji-display': 'none',
+    '--loto-logo-title-tracking': '-0.01em',
+    '--loto-logo-font-style': 'normal',
+    '--loto-logo-dot-1': '#e75480',
+    '--loto-logo-dot-2': '#d4af37',
+    '--loto-logo-dot-3': '#7a1f3d',
+  },
+  ticketPalettes: [
+    { bg: '#fff7f2', border: '#e75480', shadow: 'rgb(122 31 61 / 20%)', glow: '#e75480' },
+    { bg: '#ffeef4', border: '#c9a7eb', shadow: 'rgb(122 31 61 / 20%)', glow: '#c9a7eb' },
+    { bg: '#fffaf0', border: '#d4af37', shadow: 'rgb(122 31 61 / 20%)', glow: '#d4af37' },
+    { bg: '#fff0f5', border: '#7a1f3d', shadow: 'rgb(122 31 61 / 20%)', glow: '#7a1f3d' },
+    { bg: '#fff7f2', border: '#c98aa3', shadow: 'rgb(122 31 61 / 20%)', glow: '#c98aa3' },
+  ],
+  confettiColors: ['#e75480', '#d4af37', '#7a1f3d', '#c9a7eb', '#fff7f2'],
+  background: {
+    hoverOpacity: 1,
+    overlay:
+      'linear-gradient(180deg, rgba(255, 228, 236, 0.55), rgba(255, 247, 242, 0.5) 55%, rgba(247, 182, 204, 0.5))',
+    backgroundColor: '#ffe4ec',
+  },
+}
+
+export const LOTO_THEMES: LotoTheme[] = [neon, broadcast, arcade, blueprint, anime, coquette]
 
 export const DEFAULT_LOTO_THEME_ID = neon.id
 
