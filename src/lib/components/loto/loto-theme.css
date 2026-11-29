@@ -401,6 +401,74 @@
   opacity: 0.55;
 }
 
+/* ---------- anime ---------- */
+
+[data-loto-theme='anime'] .loto-app {
+  background-image:
+    linear-gradient(180deg, rgb(27 20 64 / 82%), rgb(91 42 107 / 78%) 55%, rgb(224 90 79 / 76%)),
+    repeating-linear-gradient(115deg, transparent 0 26px, rgb(255 244 224 / 4%) 26px 27px);
+}
+
+[data-loto-theme='anime'] .loto-panel,
+[data-loto-theme='anime'] .loto-dialog {
+  border: 2px solid #120d24;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #120d24;
+  background-image: radial-gradient(circle, rgb(255 244 224 / 7%) 1px, transparent 1.4px);
+  background-size: 6px 6px;
+}
+
+[data-loto-theme='anime'] .loto-scoreboard {
+  border: 2px solid #120d24;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #120d24;
+  background-image: radial-gradient(circle, rgb(255 244 224 / 6%) 1px, transparent 1.4px);
+  background-size: 6px 6px;
+}
+
+[data-loto-theme='anime'] .loto-ticket {
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #171034;
+}
+
+[data-loto-theme='anime'] .loto-winner-card {
+  border-width: 3px;
+  border-radius: 18px;
+  box-shadow:
+    6px 6px 0 #171034,
+    0 0 0 4px var(--loto-winner-ring);
+}
+
+[data-loto-theme='anime'] .loto-action,
+[data-loto-theme='anime'] .loto-start,
+[data-loto-theme='anime'] .loto-roll,
+[data-loto-theme='anime'] .loto-info,
+[data-loto-theme='anime'] .loto-time-plus,
+[data-loto-theme='anime'] .loto-time-half {
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #120d24;
+  font-family: var(--loto-font-body);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+[data-loto-theme='anime'] .loto-theme-switch,
+[data-loto-theme='anime'] .loto-slot-digit {
+  border-radius: 10px;
+}
+
+[data-loto-theme='anime'] .loto-player-name {
+  color: #171034 !important;
+  background: rgb(23 16 52 / 8%) !important;
+}
+
+[data-loto-theme='anime'] .loto-winner-name {
+  color: var(--loto-winner-fg) !important;
+  background: transparent !important;
+}
+
 /* Paper tickets need ink names: platform colors are tuned for dark cards. */
 [data-loto-theme='broadcast'] .loto-player-name {
   color: #17140f !important;

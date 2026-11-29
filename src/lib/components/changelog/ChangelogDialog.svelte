@@ -23,6 +23,11 @@
 
   const changelog: ChangelogEntry[] = [
     {
+      version: '1.46',
+      date: '2026-11-29',
+      changes: ['В лото добавлена тема «Аниме»'],
+    },
+    {
       version: '1.45',
       date: '2026-11-29',
       changes: ['В лото добавлена тема «Аркада»'],
